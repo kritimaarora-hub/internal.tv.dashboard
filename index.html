@@ -25,12 +25,11 @@
       width: 100%;
       height: 100%;
       grid-template-columns: 50% 25% 25%;
-      grid-template-rows: 40% 25% 25% 10%;
+      grid-template-rows: 33.33% 33.33% 33.34%;
       grid-template-areas:
-        "map achievement counter"
-        "map story      counter"
-        "map busiest    facts"
-        "map busiest    facts";
+        "map story   counter"
+        "map story   counter"
+        "map busiest busiest";
       gap: 0;
     }
 
@@ -44,36 +43,95 @@
       letter-spacing: 0.02em;
     }
 
-    .panel-achievement {
-      grid-area: achievement;
-      background: #f5d547;
-      color: #333;
-    }
-
     .panel-story {
       grid-area: story;
-      background: #fdf5e6;
+      background: #F6F0E4;
       color: #111;
-      flex-direction: row;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px 24px;
-      gap: 20px;
+      padding: 20px;
+      gap: 16px;
     }
 
-    .story-text {
-      font-size: 1.05rem;
+    /* ── Flip cards grid ── */
+    .flip-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .flip-card-container {
+      perspective: 800px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card-container.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-face {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .flip-card-front-face {
+      /* colored front */
+    }
+
+    .flip-card-front-face .flip-card-label {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: center;
+      line-height: 1.2;
+      padding: 0 12px;
+    }
+
+    .flip-card-back-face {
+      transform: rotateY(180deg);
+      background: #fff;
+      border: 2px solid #eee;
+    }
+
+    .flip-card-back-face .flip-card-stat {
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .flip-card-back-face .flip-card-desc {
+      font-size: 0.7rem;
       font-weight: 600;
-      color: #222;
-      line-height: 1.4;
-      text-align: left;
-      flex: 1;
-    }
-
-    .story-doughnut {
-      width: 120px;
-      height: 120px;
-      flex-shrink: 0;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: center;
+      padding: 0 8px;
     }
 
     .panel-counter {
@@ -85,7 +143,7 @@
       overflow: hidden;
     }
 
-    /* ── Slot machine counter ── */
+    /* ── Flip clock counter ── */
     .counter-title {
       font-size: 1.1rem;
       font-weight: 600;
@@ -98,64 +156,123 @@
       line-height: 1.4;
     }
 
-    .slot-machine {
+    .flip-clock {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       justify-content: center;
     }
 
-    .slot-reel {
-      width: 60px;
-      height: 88px;
-      background: linear-gradient(
-        to bottom,
-        #e8b4b4 0%,
-        #fde8e8 15%,
-        #fff0f0 40%,
-        #ffffff 50%,
-        #fff0f0 60%,
-        #fde8e8 85%,
-        #e8b4b4 100%
-      );
-      border-radius: 14px;
-      overflow: hidden;
+    .flip-digit-wrapper {
       position: relative;
-      border: none;
+      width: 56px;
+      height: 80px;
+      perspective: 300px;
+    }
+
+    .flip-digit-top,
+    .flip-digit-bottom {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      overflow: hidden;
+      background: #2a0010;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow:
-        inset 0 8px 12px rgba(0,0,0,0.15),
-        inset 0 -8px 12px rgba(0,0,0,0.15),
-        0 2px 6px rgba(0,0,0,0.3);
+      border: 1px solid #5a0020;
     }
 
-    .slot-digit {
-      font-size: 3.2rem;
+    .flip-digit-top {
+      top: 0;
+      border-radius: 8px 8px 0 0;
+      border-bottom: 1px solid #0a0005;
+      align-items: flex-end;
+    }
+
+    .flip-digit-top span {
+      transform: translateY(50%);
+    }
+
+    .flip-digit-bottom {
+      bottom: 0;
+      border-radius: 0 0 8px 8px;
+      border-top: none;
+      align-items: flex-start;
+    }
+
+    .flip-digit-bottom span {
+      transform: translateY(-50%);
+    }
+
+    .flip-digit-top span,
+    .flip-digit-bottom span {
+      font-size: 3.4rem;
       font-weight: 800;
-      color: #c41030;
+      color: #ff1a1a;
       font-variant-numeric: tabular-nums;
+      line-height: 1;
       user-select: none;
-      text-shadow: 0 1px 0 rgba(255,255,255,0.6);
     }
 
-    .slot-reel.landed {
-      border: none;
-      box-shadow:
-        inset 0 8px 12px rgba(0,0,0,0.15),
-        inset 0 -8px 12px rgba(0,0,0,0.15),
-        0 2px 6px rgba(0,0,0,0.3);
+    /* The flipping card */
+    .flip-card {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      overflow: hidden;
+      transform-origin: bottom center;
+      backface-visibility: hidden;
+      z-index: 2;
     }
 
-    .slot-reel.landed .slot-digit {
-      color: #c41030;
+    .flip-card-front {
+      top: 0;
+      background: #2a0010;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid #5a0020;
+      border-bottom: 1px solid #0a0005;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
     }
 
-    .slot-separator {
-      font-size: 2.4rem;
+    .flip-card-front span {
+      font-size: 3.4rem;
+      font-weight: 800;
+      color: #ff1a1a;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      transform: translateY(50%);
+    }
+
+    .flip-card-back {
+      top: 0;
+      background: #2a0010;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid #5a0020;
+      border-bottom: 1px solid #0a0005;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transform: rotateX(180deg);
+    }
+
+    .flip-card-back span {
+      font-size: 3.4rem;
+      font-weight: 800;
+      color: #ff1a1a;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      transform: translateY(50%) scaleY(-1);
+    }
+
+    .flip-separator {
+      font-size: 2.2rem;
       font-weight: 700;
-      color: rgba(255, 255, 255, 0.5);
+      color: rgba(255, 255, 255, 0.35);
       margin: 0 -2px;
     }
 
@@ -260,21 +377,15 @@
       50% { r: 8; opacity: 0.7; }
     }
 
-    .panel-facts {
-      grid-area: facts;
-      background: #f5a623;
-      color: #333;
-    }
-
     /* ── MAP section ── */
     .map-section {
       grid-area: map;
-      background: #1c1028;
+      background: #0a0a0a;
       position: relative;
       overflow: hidden;
     }
 
-    .road-svg {
+    .rider-canvas {
       position: absolute;
       top: 0;
       left: 0;
@@ -282,183 +393,95 @@
       height: 100%;
     }
 
-    /* ── KM metric overlay ── */
-    .km-overlay {
+    /* ── KM text overlay (label always visible, centered) ── */
+    .km-text-overlay {
       position: absolute;
-      bottom: 28px;
-      left: 28px;
-      z-index: 10;
-      background: rgba(10, 10, 30, 0.7);
-      backdrop-filter: blur(6px);
-      border-radius: 14px;
-      padding: 18px 28px;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
     }
 
-    .km-label {
-      color: rgba(255, 255, 255, 0.6);
-      font-size: 1.1rem;
+    .km-text-overlay.visible {
+      opacity: 1;
+    }
+
+    .km-text-label {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1.6rem;
       font-weight: 400;
-      margin-bottom: 4px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-shadow: 0 0 20px rgba(0,0,0,0.8);
     }
 
-    .km-value {
+    /* ── KM number overlay (fades in after stripes dissolve) ── */
+    .km-number-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 100px;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      pointer-events: none;
+    }
+
+    .km-number-overlay.visible {
+      opacity: 1;
+    }
+
+    .km-text-number {
       color: #ffffff;
-      font-size: 3.5rem;
-      font-weight: 700;
-      line-height: 1.1;
+      font-size: 4.5rem;
+      font-weight: 800;
+      line-height: 1;
       letter-spacing: -0.02em;
     }
 
-    .km-unit {
-      font-size: 1.4rem;
+    .km-text-unit {
+      font-size: 1.8rem;
       font-weight: 400;
       color: rgba(255, 255, 255, 0.5);
-      margin-left: 6px;
+      margin-left: 10px;
     }
   </style>
 </head>
 <body>
   <div class="dashboard">
 
-    <!-- ═══ MAP Section ═══ -->
+    <!-- ═══ MAP Section — Rider with Stripes ═══ -->
     <div class="map-section">
-
-      <svg class="road-svg" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <filter id="softglow">
-            <feGaussianBlur stdDeviation="8" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        <!-- Abstract background shapes that pulse -->
-        <circle class="bg-shape" cx="180" cy="250" r="120" fill="#ff3008" opacity="0.12">
-          <animate attributeName="r" values="120;140;120" dur="6s" repeatCount="indefinite"/>
-          <animate attributeName="opacity" values="0.12;0.18;0.12" dur="6s" repeatCount="indefinite"/>
-        </circle>
-        <circle class="bg-shape" cx="700" cy="550" r="160" fill="#ff6b35" opacity="0.10">
-          <animate attributeName="r" values="160;185;160" dur="8s" repeatCount="indefinite"/>
-          <animate attributeName="opacity" values="0.10;0.16;0.10" dur="8s" repeatCount="indefinite"/>
-        </circle>
-        <circle class="bg-shape" cx="500" cy="120" r="90" fill="#ffcc00" opacity="0.08">
-          <animate attributeName="r" values="90;110;90" dur="5s" repeatCount="indefinite"/>
-        </circle>
-        <circle class="bg-shape" cx="850" cy="200" r="100" fill="#ff3008" opacity="0.06">
-          <animate attributeName="r" values="100;120;100" dur="7s" repeatCount="indefinite"/>
-        </circle>
-
-        <!-- The main flowing "thread" line — DoorDash red -->
-        <path id="mainThread"
-              d="M -30,400 C 80,200 160,600 300,350 C 440,100 480,500 600,300 C 720,100 780,550 900,400 C 960,320 1000,450 1040,350"
-              stroke="#ff3008" stroke-width="5" fill="none"
-              stroke-linecap="round" stroke-linejoin="round" filter="url(#softglow)"
-              stroke-dasharray="2200" stroke-dashoffset="2200">
-          <animate attributeName="stroke-dashoffset" from="2200" to="-2200" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1"/>
-        </path>
-
-        <!-- Secondary flowing line — warm orange -->
-        <path d="M -20,550 C 150,300 280,650 420,450 C 560,250 650,600 800,400 C 880,300 950,500 1050,380"
-              stroke="#ff6b35" stroke-width="4" fill="none"
-              stroke-linecap="round" filter="url(#softglow)"
-              stroke-dasharray="2000" stroke-dashoffset="2000" opacity="0.8">
-          <animate attributeName="stroke-dashoffset" from="2000" to="-2000" dur="7s" begin="0.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1"/>
-        </path>
-
-        <!-- Tertiary line — golden yellow -->
-        <path d="M 150,820 C 200,550 350,650 400,350 C 450,50 550,300 650,150 C 750,0 800,200 900,-30"
-              stroke="#ffcc00" stroke-width="3.5" fill="none"
-              stroke-linecap="round" filter="url(#softglow)"
-              stroke-dasharray="1800" stroke-dashoffset="1800" opacity="0.7">
-          <animate attributeName="stroke-dashoffset" from="1800" to="-1800" dur="8s" begin="1.5s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1"/>
-        </path>
-
-        <!-- Accent dots that appear along the path -->
-        <circle cx="300" cy="350" r="0" fill="#ff3008" opacity="0">
-          <animate attributeName="r" values="0;12;12;0" dur="6s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
-          <animate attributeName="opacity" values="0;0.9;0.9;0" dur="6s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
-        </circle>
-        <circle cx="600" cy="300" r="0" fill="#ff6b35" opacity="0">
-          <animate attributeName="r" values="0;10;10;0" dur="7s" begin="1s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
-          <animate attributeName="opacity" values="0;0.8;0.8;0" dur="7s" begin="1s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
-        </circle>
-        <circle cx="900" cy="400" r="0" fill="#ffcc00" opacity="0">
-          <animate attributeName="r" values="0;8;8;0" dur="5s" begin="2s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
-          <animate attributeName="opacity" values="0;0.7;0.7;0" dur="5s" begin="2s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
-        </circle>
-        <circle cx="180" cy="250" r="0" fill="#ffffff" opacity="0">
-          <animate attributeName="r" values="0;6;6;0" dur="4s" begin="3s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
-          <animate attributeName="opacity" values="0;0.5;0.5;0" dur="4s" begin="3s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
-        </circle>
-
-        <!-- Connecting short line segments that flash -->
-        <line x1="295" y1="345" x2="595" y2="295" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0"
-              stroke-dasharray="8 12">
-          <animate attributeName="opacity" values="0;0.3;0.3;0" dur="6s" begin="1.5s" repeatCount="indefinite" keyTimes="0;0.3;0.7;1"/>
-        </line>
-        <line x1="600" y1="305" x2="895" y2="395" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0"
-              stroke-dasharray="8 12">
-          <animate attributeName="opacity" values="0;0.25;0.25;0" dur="7s" begin="2.5s" repeatCount="indefinite" keyTimes="0;0.3;0.7;1"/>
-        </line>
-
-        <!-- Delivery scooter — positioned by JS on the main thread -->
-        <g id="scooter" transform="translate(0,0) rotate(0)" opacity="0">
-          <g transform="translate(-22, -20) scale(1.1)">
-            <circle cx="8" cy="32" r="7" fill="none" stroke="#ffffff" stroke-width="2.5"/>
-            <circle cx="8" cy="32" r="2.5" fill="#ffffff"/>
-            <circle cx="40" cy="32" r="7" fill="none" stroke="#ffffff" stroke-width="2.5"/>
-            <circle cx="40" cy="32" r="2.5" fill="#ffffff"/>
-            <path d="M 8,25 L 15,18 L 35,18 L 40,25" stroke="#ff3008" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <line x1="36" y1="18" x2="38" y2="8" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="34" y1="8" x2="42" y2="8" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="22" cy="4" r="5.5" fill="#ff3008"/>
-            <line x1="22" y1="9" x2="22" y2="18" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-            <path d="M 22,12 C 28,10 34,9 36,10" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            <rect x="9" y="5" width="9" height="9" rx="2" fill="#ffcc00" stroke="#e6b800" stroke-width="1"/>
-          </g>
-        </g>
-      </svg>
-
-      <!-- KM metric overlay -->
-      <div class="km-overlay">
-        <div class="km-label">Total KMs travelled today</div>
-        <div>
-          <span class="km-value" id="km-value">1,248</span>
-          <span class="km-unit">km</span>
-        </div>
+      <canvas class="rider-canvas" id="riderCanvas"></canvas>
+      <div class="km-text-overlay visible" id="kmLabel">
+        <div class="km-text-label">Total KMs travelled today</div>
+      </div>
+      <div class="km-number-overlay" id="kmNumber">
+        <span class="km-text-number">10,768,098</span>
+        <span class="km-text-unit">Kms</span>
       </div>
     </div>
 
-    <!-- ═══ Placeholder Panels ═══ -->
-    <div class="panel panel-achievement">Achievement Bar</div>
+    <!-- ═══ Panels ═══ -->
     <div class="panel panel-story">
-      <div class="story-text"><span style="font-size:2.2rem;font-weight:800;display:block;line-height:1;margin-bottom:4px;color:#c41030;">21%</span>of today's total volume comes from Hoskote</div>
-      <svg class="story-doughnut" viewBox="0 0 120 120">
-        <!-- Background ring (remaining 79%) -->
-        <circle cx="60" cy="60" r="48" fill="none"
-                stroke="#f2dede" stroke-width="16"
-                stroke-dasharray="301.6" stroke-dashoffset="0"
-                transform="rotate(-90 60 60)"/>
-        <!-- Filled ring (21%) with gradient -->
-        <defs>
-          <linearGradient id="doughnutGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#e85d75"/>
-            <stop offset="100%" stop-color="#c41030"/>
-          </linearGradient>
-        </defs>
-        <circle cx="60" cy="60" r="48" fill="none"
-                stroke="url(#doughnutGrad)" stroke-width="16"
-                stroke-linecap="round"
-                stroke-dasharray="301.6"
-                stroke-dashoffset="238.3"
-                transform="rotate(-90 60 60)"/>
-      </svg>
+      <div class="flip-cards-grid" id="flipCardsGrid"></div>
     </div>
     <div class="panel panel-counter">
       <div class="counter-title">Shipments currently<br>out for delivery</div>
-      <div class="slot-machine" id="slot-machine"></div>
+      <div class="flip-clock" id="flip-clock"></div>
     </div>
     <div class="panel panel-busiest" id="busiest-panel">
       <div class="busiest-inner">
@@ -477,57 +500,19 @@
         <div class="busiest-timestamps" id="busiest-timestamps"></div>
       </div>
     </div>
-    <div class="panel panel-facts">Fixed Facts</div>
-
   </div>
 
   <script>
-    // ── Format KM value ──
-    function formatKM(value) {
-      if (typeof value !== 'number' || isNaN(value) || value < 0) return '0';
-      return Math.floor(value).toLocaleString('en-IN');
-    }
 
     document.addEventListener('DOMContentLoaded', () => {
-      // ── Animate scooter along the main thread ──
-      const path = document.getElementById('mainThread');
-      const scooter = document.getElementById('scooter');
+      // ── Rider with stripes animation ──
+      initRiderAnimation();
 
-      if (path && scooter) {
-        const totalLength = path.getTotalLength();
-        let t = 0;
-        const speed = 0.0008; // fraction per frame
+      // ── Flip cards ──
+      initFlipCards();
 
-        scooter.setAttribute('opacity', '1');
-
-        function animateScooter() {
-          t += speed;
-          if (t > 1) t = 0;
-
-          const point = path.getPointAtLength(t * totalLength);
-          const delta = 0.005;
-          const tAhead = Math.min(t + delta, 1);
-          const pointAhead = path.getPointAtLength(tAhead * totalLength);
-          const angle = Math.atan2(pointAhead.y - point.y, pointAhead.x - point.x) * (180 / Math.PI);
-
-          scooter.setAttribute('transform',
-            `translate(${point.x}, ${point.y}) rotate(${angle})`
-          );
-
-          requestAnimationFrame(animateScooter);
-        }
-
-        animateScooter();
-      }
-
-      // Set KM value
-      const kmEl = document.getElementById('km-value');
-      if (kmEl) {
-        kmEl.textContent = formatKM(1248);
-      }
-
-      // ── Slot machine ──
-      initSlotMachine(4827);
+      // ── Flip clock ──
+      initFlipClock(4827);
 
       // ── Busiest Time Chart ──
       initBusiestChart();
@@ -696,51 +681,445 @@
       });
     }
 
-    // ── Slot machine logic ──
-    function initSlotMachine(targetNumber) {
-      const container = document.getElementById('slot-machine');
+    // ── Rider with stripes animation ──
+    function initRiderAnimation() {
+      const canvas = document.getElementById('riderCanvas');
+      const kmNumber = document.getElementById('kmNumber');
+      if (!canvas) return;
+
+      const parent = canvas.parentElement;
+      canvas.width = parent.clientWidth * 2;
+      canvas.height = parent.clientHeight * 2;
+      canvas.style.width = parent.clientWidth + 'px';
+      canvas.style.height = parent.clientHeight + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+
+      const W = parent.clientWidth;
+      const H = parent.clientHeight;
+      const cx = W / 2;
+      const cy = H / 2;
+
+      // 3 stripe colors: red, black, white
+      const stripeColors = [
+        { fill: '#c41030', border: '#1a1a1a' },
+        { fill: '#1a1a1a', border: '#333333' },
+        { fill: '#ffffff', border: '#1a1a1a' },
+      ];
+
+      const stripeWidth = 16;
+      const stripeGap = 3;
+
+      // Build a horizontal spiral that wraps left-to-right around the center text
+      // Like a spring/coil viewed from the side, progressing from left to right
+      function buildSpiralPath() {
+        const pts = [];
+        const totalLoops = 6;
+        const stepsPerLoop = 80;
+        const totalSteps = totalLoops * stepsPerLoop;
+        const radiusY = H * 0.35; // vertical amplitude
+        const startX = -60;
+        const endX = W + 60;
+
+        for (let i = 0; i <= totalSteps; i++) {
+          const t = i / totalSteps;
+          const x = startX + (endX - startX) * t;
+          const angle = (i / stepsPerLoop) * Math.PI * 2;
+          const y = cy + Math.sin(angle) * radiusY;
+          pts.push({ x, y });
+        }
+
+        // Exit off right edge
+        const lastPt = pts[pts.length - 1];
+        for (let i = 1; i <= 30; i++) {
+          const t = i / 30;
+          pts.push({ x: lastPt.x + 100 * t, y: lastPt.y });
+        }
+
+        return pts;
+      }
+
+      const spiralPath = buildSpiralPath();
+
+      let currentStep = 0;
+      const speed = 2;
+      let phase = 'riding'; // 'riding' | 'dissolving' | 'done'
+      let dissolveAlpha = 1;
+      const trail = [];
+
+      // Draw the delivery rider (2-wheeler bike)
+      function drawRider(x, y, angle) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        const s = 0.7;
+        ctx.scale(s, s);
+
+        // Back wheel
+        ctx.beginPath();
+        ctx.arc(-18, 12, 8, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-18, 12, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        // Front wheel
+        ctx.beginPath();
+        ctx.arc(18, 12, 8, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(18, 12, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        // Frame
+        ctx.beginPath();
+        ctx.moveTo(-18, 5);
+        ctx.lineTo(-6, -8);
+        ctx.lineTo(12, -8);
+        ctx.lineTo(18, 5);
+        ctx.strokeStyle = '#c41030';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Handlebar
+        ctx.beginPath();
+        ctx.moveTo(12, -8);
+        ctx.lineTo(14, -18);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(10, -18);
+        ctx.lineTo(18, -18);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Rider head
+        ctx.beginPath();
+        ctx.arc(0, -22, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#c41030';
+        ctx.fill();
+
+        // Torso
+        ctx.beginPath();
+        ctx.moveTo(0, -16);
+        ctx.lineTo(0, -4);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Arms
+        ctx.beginPath();
+        ctx.moveTo(0, -12);
+        ctx.quadraticCurveTo(8, -12, 13, -16);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Delivery box
+        ctx.fillStyle = '#c41030';
+        ctx.strokeStyle = '#1a1a1a';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(-14, -20, 10, 10, 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawStripeTrail(points, alpha) {
+        if (points.length < 2) return;
+        ctx.globalAlpha = alpha;
+        for (let s = 0; s < stripeColors.length; s++) {
+          const offset = (s - 1) * (stripeWidth + stripeGap);
+
+          // Border
+          ctx.beginPath();
+          for (let i = 0; i < points.length; i++) {
+            const p = points[i];
+            let nx = 0, ny = -1;
+            if (i < points.length - 1) {
+              const dx = points[i + 1].x - p.x;
+              const dy = points[i + 1].y - p.y;
+              const len = Math.sqrt(dx * dx + dy * dy) || 1;
+              nx = -dy / len;
+              ny = dx / len;
+            } else if (i > 0) {
+              const dx = p.x - points[i - 1].x;
+              const dy = p.y - points[i - 1].y;
+              const len = Math.sqrt(dx * dx + dy * dy) || 1;
+              nx = -dy / len;
+              ny = dx / len;
+            }
+            const ox = p.x + nx * offset;
+            const oy = p.y + ny * offset;
+            if (i === 0) ctx.moveTo(ox, oy);
+            else ctx.lineTo(ox, oy);
+          }
+          ctx.strokeStyle = stripeColors[s].border;
+          ctx.lineWidth = stripeWidth + 2;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+
+          // Fill
+          ctx.beginPath();
+          for (let i = 0; i < points.length; i++) {
+            const p = points[i];
+            let nx = 0, ny = -1;
+            if (i < points.length - 1) {
+              const dx = points[i + 1].x - p.x;
+              const dy = points[i + 1].y - p.y;
+              const len = Math.sqrt(dx * dx + dy * dy) || 1;
+              nx = -dy / len;
+              ny = dx / len;
+            } else if (i > 0) {
+              const dx = p.x - points[i - 1].x;
+              const dy = p.y - points[i - 1].y;
+              const len = Math.sqrt(dx * dx + dy * dy) || 1;
+              nx = -dy / len;
+              ny = dx / len;
+            }
+            const ox = p.x + nx * offset;
+            const oy = p.y + ny * offset;
+            if (i === 0) ctx.moveTo(ox, oy);
+            else ctx.lineTo(ox, oy);
+          }
+          ctx.strokeStyle = stripeColors[s].fill;
+          ctx.lineWidth = stripeWidth;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function frame() {
+        ctx.clearRect(0, 0, W, H);
+
+        if (phase === 'riding') {
+          // Advance along spiral
+          for (let i = 0; i < speed && currentStep < spiralPath.length; i++) {
+            trail.push(spiralPath[currentStep]);
+            currentStep++;
+          }
+
+          // Draw trail
+          drawStripeTrail(trail, 1);
+
+          // Draw rider
+          if (trail.length >= 2) {
+            const last = trail[trail.length - 1];
+            const prev = trail[trail.length - 2];
+            const angle = Math.atan2(last.y - prev.y, last.x - prev.x);
+            drawRider(last.x, last.y, angle);
+          }
+
+          // Check if done
+          if (currentStep >= spiralPath.length) {
+            phase = 'dissolving';
+          }
+
+          requestAnimationFrame(frame);
+
+        } else if (phase === 'dissolving') {
+          dissolveAlpha -= 0.015;
+          if (dissolveAlpha <= 0) {
+            dissolveAlpha = 0;
+            phase = 'done';
+            ctx.clearRect(0, 0, W, H);
+            // Show the KM number
+            setTimeout(() => {
+              if (kmNumber) kmNumber.classList.add('visible');
+            }, 200);
+            return;
+          }
+
+          drawStripeTrail(trail, dissolveAlpha);
+          requestAnimationFrame(frame);
+        }
+      }
+
+      // Start after a brief delay
+      setTimeout(() => requestAnimationFrame(frame), 500);
+    }
+
+    // ── Flip cards interaction ──
+    function initFlipCards() {
+      const grid = document.getElementById('flipCardsGrid');
+      if (!grid) return;
+
+      const cards = [
+        { label: 'Hoskote', color: '#F5522F', stat: '21%', desc: 'of total volume today' },
+        { label: 'Goa Hub', color: '#EA0130', stat: '18%', desc: 'of total volume today' },
+        { label: 'Tarau GGN', color: '#800039', stat: '15%', desc: 'of total volume today' },
+        { label: 'Jaipur GW', color: '#BC0428', stat: '12%', desc: 'of total volume today' },
+      ];
+
+      cards.forEach((card, idx) => {
+        const container = document.createElement('div');
+        container.className = 'flip-card-container';
+
+        const inner = document.createElement('div');
+        inner.className = 'flip-card-inner';
+
+        // Front face
+        const front = document.createElement('div');
+        front.className = 'flip-card-face flip-card-front-face';
+        front.style.background = card.color;
+        const frontLabel = document.createElement('div');
+        frontLabel.className = 'flip-card-label';
+        frontLabel.textContent = card.label;
+        front.appendChild(frontLabel);
+
+        // Back face
+        const back = document.createElement('div');
+        back.className = 'flip-card-face flip-card-back-face';
+        const backStat = document.createElement('div');
+        backStat.className = 'flip-card-stat';
+        backStat.style.color = card.color;
+        backStat.textContent = card.stat;
+        const backDesc = document.createElement('div');
+        backDesc.className = 'flip-card-desc';
+        backDesc.textContent = card.desc;
+        back.appendChild(backStat);
+        back.appendChild(backDesc);
+
+        inner.appendChild(front);
+        inner.appendChild(back);
+        container.appendChild(inner);
+        grid.appendChild(container);
+
+        // Auto-flip animation: stagger each card
+        const flipDelay = 1000 + idx * 600;
+        setTimeout(() => {
+          container.classList.add('flipped');
+        }, flipDelay);
+
+        // Then flip back and keep cycling
+        function cycleFlip() {
+          setTimeout(() => {
+            container.classList.remove('flipped');
+            setTimeout(() => {
+              container.classList.add('flipped');
+              cycleFlip();
+            }, 3000);
+          }, 4000);
+        }
+        setTimeout(cycleFlip, flipDelay + 700);
+      });
+    }
+
+    // ── Flip clock logic ──
+    function initFlipClock(targetNumber) {
+      const container = document.getElementById('flip-clock');
       if (!container) return;
 
       const digits = String(targetNumber).split('');
       container.innerHTML = '';
 
+      const digitEls = [];
+
       digits.forEach((finalDigit, i) => {
         // Add comma separator
         if (i > 0 && (digits.length - i) % 3 === 0) {
           const sep = document.createElement('span');
-          sep.className = 'slot-separator';
+          sep.className = 'flip-separator';
           sep.textContent = ',';
           container.appendChild(sep);
         }
 
-        const reel = document.createElement('div');
-        reel.className = 'slot-reel';
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flip-digit-wrapper';
 
-        const digitEl = document.createElement('div');
-        digitEl.className = 'slot-digit';
-        digitEl.textContent = '0';
-        reel.appendChild(digitEl);
-        container.appendChild(reel);
+        // Static top half (shows current digit)
+        const top = document.createElement('div');
+        top.className = 'flip-digit-top';
+        const topSpan = document.createElement('span');
+        topSpan.textContent = '0';
+        top.appendChild(topSpan);
 
-        // Each reel: rapidly cycle random digits, then stop on the final one
-        const spinDelay = 200 + i * 350;       // stagger start
-        const spinDuration = 1200 + i * 400;   // each reel spins longer
-        const interval = 50;                     // how fast digits flip
+        // Static bottom half (shows current digit)
+        const bottom = document.createElement('div');
+        bottom.className = 'flip-digit-bottom';
+        const bottomSpan = document.createElement('span');
+        bottomSpan.textContent = '0';
+        bottom.appendChild(bottomSpan);
+
+        wrapper.appendChild(top);
+        wrapper.appendChild(bottom);
+        container.appendChild(wrapper);
+
+        digitEls.push({
+          wrapper,
+          topSpan,
+          bottomSpan,
+          currentDigit: 0,
+          finalDigit: parseInt(finalDigit),
+          index: i
+        });
+      });
+
+      // Animate each digit: flip through numbers and land on final
+      digitEls.forEach((el, idx) => {
+        const totalFlips = 8 + idx * 3 + el.finalDigit; // more flips for later digits
+        const flipDuration = 120; // ms per flip
+        const startDelay = 300 + idx * 400;
+        let flipCount = 0;
 
         setTimeout(() => {
-          let elapsed = 0;
-          const timer = setInterval(() => {
-            digitEl.textContent = Math.floor(Math.random() * 10);
-            elapsed += interval;
+          function doFlip() {
+            if (flipCount >= totalFlips) return;
 
-            if (elapsed >= spinDuration) {
-              clearInterval(timer);
-              // Land on the final digit
-              digitEl.textContent = finalDigit;
-              reel.classList.add('landed');
-            }
-          }, interval);
-        }, spinDelay);
+            flipCount++;
+            const isLast = flipCount === totalFlips;
+            const nextDigit = isLast ? el.finalDigit : Math.floor(Math.random() * 10);
+
+            // Create flip card (top half that flips down)
+            const flipCard = document.createElement('div');
+            flipCard.className = 'flip-card flip-card-front';
+            const flipSpan = document.createElement('span');
+            flipSpan.textContent = el.currentDigit;
+            flipCard.appendChild(flipSpan);
+            flipCard.style.transform = 'rotateX(0deg)';
+            flipCard.style.transition = `transform ${flipDuration}ms ease-in`;
+            flipCard.style.zIndex = '2';
+            el.wrapper.appendChild(flipCard);
+
+            // Update bottom to show next digit immediately (hidden behind flip)
+            el.bottomSpan.textContent = nextDigit;
+
+            // Trigger flip
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                flipCard.style.transform = 'rotateX(-90deg)';
+              });
+            });
+
+            // After flip halfway, update top and remove card
+            setTimeout(() => {
+              el.topSpan.textContent = nextDigit;
+              el.currentDigit = nextDigit;
+              if (flipCard.parentNode) flipCard.parentNode.removeChild(flipCard);
+
+              // Schedule next flip (slow down toward the end)
+              const slowdown = flipCount > totalFlips - 3 ? 2 : 1;
+              setTimeout(doFlip, flipDuration * slowdown);
+            }, flipDuration);
+          }
+
+          doFlip();
+        }, startDelay);
       });
     }
   </script>
