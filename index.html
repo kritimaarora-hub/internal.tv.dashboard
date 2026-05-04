@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920">
+  <title>TV Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      cursor: none;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #111;
+    }
+
+    .dashboard {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      grid-template-columns: 50% 25% 25%;
+      grid-template-rows: 40% 25% 25% 10%;
+      grid-template-areas:
+        "map achievement counter"
+        "map story      counter"
+        "map busiest    facts"
+        "map busiest    facts";
+      gap: 0;
+    }
+
+    /* ── Placeholder panels ── */
+    .panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .panel-achievement {
+      grid-area: achievement;
+      background: #f5d547;
+      color: #333;
+    }
+
+    .panel-story {
+      grid-area: story;
+      background: #fdf5e6;
+      color: #111;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 24px;
+      gap: 20px;
+    }
+
+    .story-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #222;
+      line-height: 1.4;
+      text-align: left;
+      flex: 1;
+    }
+
+    .story-doughnut {
+      width: 120px;
+      height: 120px;
+      flex-shrink: 0;
+    }
+
+    .panel-counter {
+      grid-area: counter;
+      background: #8b0020;
+      color: #ffffff;
+      flex-direction: column;
+      gap: 0;
+      overflow: hidden;
+    }
+
+    /* ── Slot machine counter ── */
+    .counter-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      text-align: center;
+      padding: 0 16px;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    .slot-machine {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot-reel {
+      width: 60px;
+      height: 88px;
+      background: linear-gradient(
+        to bottom,
+        #e8b4b4 0%,
+        #fde8e8 15%,
+        #fff0f0 40%,
+        #ffffff 50%,
+        #fff0f0 60%,
+        #fde8e8 85%,
+        #e8b4b4 100%
+      );
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        inset 0 8px 12px rgba(0,0,0,0.15),
+        inset 0 -8px 12px rgba(0,0,0,0.15),
+        0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .slot-digit {
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: #c41030;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+    }
+
+    .slot-reel.landed {
+      border: none;
+      box-shadow:
+        inset 0 8px 12px rgba(0,0,0,0.15),
+        inset 0 -8px 12px rgba(0,0,0,0.15),
+        0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .slot-reel.landed .slot-digit {
+      color: #c41030;
+    }
+
+    .slot-separator {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.5);
+      margin: 0 -2px;
+    }
+
+    .panel-busiest {
+      grid-area: busiest;
+      background: #dda0dd;
+      color: #333;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+      padding: 16px 24px;
+    }
+
+    .trend-label {
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #555;
+    }
+
+    .clocks-row {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+    }
+
+    .clock-face {
+      width: 100px;
+      height: 100px;
+      flex-shrink: 0;
+    }
+
+    .panel-facts {
+      grid-area: facts;
+      background: #f5a623;
+      color: #333;
+    }
+
+    /* ── MAP section ── */
+    .map-section {
+      grid-area: map;
+      background: #1c1028;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .road-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ── KM metric overlay ── */
+    .km-overlay {
+      position: absolute;
+      bottom: 28px;
+      left: 28px;
+      z-index: 10;
+      background: rgba(10, 10, 30, 0.7);
+      backdrop-filter: blur(6px);
+      border-radius: 14px;
+      padding: 18px 28px;
+    }
+
+    .km-label {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 1.1rem;
+      font-weight: 400;
+      margin-bottom: 4px;
+    }
+
+    .km-value {
+      color: #ffffff;
+      font-size: 3.5rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .km-unit {
+      font-size: 1.4rem;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.5);
+      margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+
+    <!-- ═══ MAP Section ═══ -->
+    <div class="map-section">
+
+      <svg class="road-svg" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <filter id="softglow">
+            <feGaussianBlur stdDeviation="8" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Abstract background shapes that pulse -->
+        <circle class="bg-shape" cx="180" cy="250" r="120" fill="#ff3008" opacity="0.12">
+          <animate attributeName="r" values="120;140;120" dur="6s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.12;0.18;0.12" dur="6s" repeatCount="indefinite"/>
+        </circle>
+        <circle class="bg-shape" cx="700" cy="550" r="160" fill="#ff6b35" opacity="0.10">
+          <animate attributeName="r" values="160;185;160" dur="8s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.10;0.16;0.10" dur="8s" repeatCount="indefinite"/>
+        </circle>
+        <circle class="bg-shape" cx="500" cy="120" r="90" fill="#ffcc00" opacity="0.08">
+          <animate attributeName="r" values="90;110;90" dur="5s" repeatCount="indefinite"/>
+        </circle>
+        <circle class="bg-shape" cx="850" cy="200" r="100" fill="#ff3008" opacity="0.06">
+          <animate attributeName="r" values="100;120;100" dur="7s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- The main flowing "thread" line — DoorDash red -->
+        <path id="mainThread"
+              d="M -30,400 C 80,200 160,600 300,350 C 440,100 480,500 600,300 C 720,100 780,550 900,400 C 960,320 1000,450 1040,350"
+              stroke="#ff3008" stroke-width="5" fill="none"
+              stroke-linecap="round" stroke-linejoin="round" filter="url(#softglow)"
+              stroke-dasharray="2200" stroke-dashoffset="2200">
+          <animate attributeName="stroke-dashoffset" from="2200" to="-2200" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1"/>
+        </path>
+
+        <!-- Secondary flowing line — warm orange -->
+        <path d="M -20,550 C 150,300 280,650 420,450 C 560,250 650,600 800,400 C 880,300 950,500 1050,380"
+              stroke="#ff6b35" stroke-width="4" fill="none"
+              stroke-linecap="round" filter="url(#softglow)"
+              stroke-dasharray="2000" stroke-dashoffset="2000" opacity="0.8">
+          <animate attributeName="stroke-dashoffset" from="2000" to="-2000" dur="7s" begin="0.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1"/>
+        </path>
+
+        <!-- Tertiary line — golden yellow -->
+        <path d="M 150,820 C 200,550 350,650 400,350 C 450,50 550,300 650,150 C 750,0 800,200 900,-30"
+              stroke="#ffcc00" stroke-width="3.5" fill="none"
+              stroke-linecap="round" filter="url(#softglow)"
+              stroke-dasharray="1800" stroke-dashoffset="1800" opacity="0.7">
+          <animate attributeName="stroke-dashoffset" from="1800" to="-1800" dur="8s" begin="1.5s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1"/>
+        </path>
+
+        <!-- Accent dots that appear along the path -->
+        <circle cx="300" cy="350" r="0" fill="#ff3008" opacity="0">
+          <animate attributeName="r" values="0;12;12;0" dur="6s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
+          <animate attributeName="opacity" values="0;0.9;0.9;0" dur="6s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
+        </circle>
+        <circle cx="600" cy="300" r="0" fill="#ff6b35" opacity="0">
+          <animate attributeName="r" values="0;10;10;0" dur="7s" begin="1s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
+          <animate attributeName="opacity" values="0;0.8;0.8;0" dur="7s" begin="1s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
+        </circle>
+        <circle cx="900" cy="400" r="0" fill="#ffcc00" opacity="0">
+          <animate attributeName="r" values="0;8;8;0" dur="5s" begin="2s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
+          <animate attributeName="opacity" values="0;0.7;0.7;0" dur="5s" begin="2s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
+        </circle>
+        <circle cx="180" cy="250" r="0" fill="#ffffff" opacity="0">
+          <animate attributeName="r" values="0;6;6;0" dur="4s" begin="3s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
+          <animate attributeName="opacity" values="0;0.5;0.5;0" dur="4s" begin="3s" repeatCount="indefinite" keyTimes="0;0.25;0.75;1"/>
+        </circle>
+
+        <!-- Connecting short line segments that flash -->
+        <line x1="295" y1="345" x2="595" y2="295" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0"
+              stroke-dasharray="8 12">
+          <animate attributeName="opacity" values="0;0.3;0.3;0" dur="6s" begin="1.5s" repeatCount="indefinite" keyTimes="0;0.3;0.7;1"/>
+        </line>
+        <line x1="600" y1="305" x2="895" y2="395" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0"
+              stroke-dasharray="8 12">
+          <animate attributeName="opacity" values="0;0.25;0.25;0" dur="7s" begin="2.5s" repeatCount="indefinite" keyTimes="0;0.3;0.7;1"/>
+        </line>
+
+        <!-- Delivery scooter — positioned by JS on the main thread -->
+        <g id="scooter" transform="translate(0,0) rotate(0)" opacity="0">
+          <g transform="translate(-22, -20) scale(1.1)">
+            <circle cx="8" cy="32" r="7" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="8" cy="32" r="2.5" fill="#ffffff"/>
+            <circle cx="40" cy="32" r="7" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="40" cy="32" r="2.5" fill="#ffffff"/>
+            <path d="M 8,25 L 15,18 L 35,18 L 40,25" stroke="#ff3008" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <line x1="36" y1="18" x2="38" y2="8" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="34" y1="8" x2="42" y2="8" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="22" cy="4" r="5.5" fill="#ff3008"/>
+            <line x1="22" y1="9" x2="22" y2="18" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 22,12 C 28,10 34,9 36,10" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <rect x="9" y="5" width="9" height="9" rx="2" fill="#ffcc00" stroke="#e6b800" stroke-width="1"/>
+          </g>
+        </g>
+      </svg>
+
+      <!-- KM metric overlay -->
+      <div class="km-overlay">
+        <div class="km-label">Total KMs travelled today</div>
+        <div>
+          <span class="km-value" id="km-value">1,248</span>
+          <span class="km-unit">km</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Placeholder Panels ═══ -->
+    <div class="panel panel-achievement">Achievement Bar</div>
+    <div class="panel panel-story">
+      <div class="story-text"><span style="font-size:2.2rem;font-weight:800;display:block;line-height:1;margin-bottom:4px;color:#c41030;">21%</span>of today's total volume comes from Hoskote</div>
+      <svg class="story-doughnut" viewBox="0 0 120 120">
+        <!-- Background ring (remaining 79%) -->
+        <circle cx="60" cy="60" r="48" fill="none"
+                stroke="#f2dede" stroke-width="16"
+                stroke-dasharray="301.6" stroke-dashoffset="0"
+                transform="rotate(-90 60 60)"/>
+        <!-- Filled ring (21%) with gradient -->
+        <defs>
+          <linearGradient id="doughnutGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#e85d75"/>
+            <stop offset="100%" stop-color="#c41030"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="48" fill="none"
+                stroke="url(#doughnutGrad)" stroke-width="16"
+                stroke-linecap="round"
+                stroke-dasharray="301.6"
+                stroke-dashoffset="238.3"
+                transform="rotate(-90 60 60)"/>
+      </svg>
+    </div>
+    <div class="panel panel-counter">
+      <div class="counter-title">Shipments currently<br>out for delivery</div>
+      <div class="slot-machine" id="slot-machine"></div>
+    </div>
+    <div class="panel panel-busiest" id="trend-panel">
+      <div class="trend-label">Busiest Time on the Clock</div>
+      <div class="clocks-row" id="clocks-row"></div>
+    </div>
+    <div class="panel panel-facts">Fixed Facts</div>
+
+  </div>
+
+  <script>
+    // ── Format KM value ──
+    function formatKM(value) {
+      if (typeof value !== 'number' || isNaN(value) || value < 0) return '0';
+      return Math.floor(value).toLocaleString('en-IN');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // ── Animate scooter along the main thread ──
+      const path = document.getElementById('mainThread');
+      const scooter = document.getElementById('scooter');
+
+      if (path && scooter) {
+        const totalLength = path.getTotalLength();
+        let t = 0;
+        const speed = 0.0008; // fraction per frame
+
+        scooter.setAttribute('opacity', '1');
+
+        function animateScooter() {
+          t += speed;
+          if (t > 1) t = 0;
+
+          const point = path.getPointAtLength(t * totalLength);
+          const delta = 0.005;
+          const tAhead = Math.min(t + delta, 1);
+          const pointAhead = path.getPointAtLength(tAhead * totalLength);
+          const angle = Math.atan2(pointAhead.y - point.y, pointAhead.x - point.x) * (180 / Math.PI);
+
+          scooter.setAttribute('transform',
+            `translate(${point.x}, ${point.y}) rotate(${angle})`
+          );
+
+          requestAnimationFrame(animateScooter);
+        }
+
+        animateScooter();
+      }
+
+      // Set KM value
+      const kmEl = document.getElementById('km-value');
+      if (kmEl) {
+        kmEl.textContent = formatKM(1248);
+      }
+
+      // ── Slot machine ──
+      initSlotMachine(4827);
+
+      // ── Clocks ──
+      initClocks();
+    });
+
+    // ── Clock animation logic ──
+    function initClocks() {
+      const row = document.getElementById('clocks-row');
+      if (!row) return;
+
+      const clockCount = 12;
+      // Target: 1:34 PM → hour hand at 1h34m, minute hand at 34m
+      const targetHourDeg = (1 / 12) * 360 + (34 / 60) * 30; // ~47 degrees
+      const targetMinDeg = (34 / 60) * 360; // 204 degrees
+
+      for (let i = 0; i < clockCount; i++) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'clock-face');
+        svg.setAttribute('viewBox', '0 0 100 100');
+
+        // Clock circle
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', '50');
+        circle.setAttribute('cy', '50');
+        circle.setAttribute('r', '45');
+        circle.setAttribute('fill', '#fff');
+        circle.setAttribute('stroke', '#555');
+        circle.setAttribute('stroke-width', '2.5');
+        svg.appendChild(circle);
+
+        // Hour ticks
+        for (let h = 0; h < 12; h++) {
+          const angle = (h / 12) * 360;
+          const rad = angle * Math.PI / 180;
+          const inner = 38, outer = 43;
+          const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          tick.setAttribute('x1', 50 + inner * Math.sin(rad));
+          tick.setAttribute('y1', 50 - inner * Math.cos(rad));
+          tick.setAttribute('x2', 50 + outer * Math.sin(rad));
+          tick.setAttribute('y2', 50 - outer * Math.cos(rad));
+          tick.setAttribute('stroke', '#333');
+          tick.setAttribute('stroke-width', h % 3 === 0 ? '2.5' : '1.2');
+          tick.setAttribute('stroke-linecap', 'round');
+          svg.appendChild(tick);
+        }
+
+        // Center dot
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('cx', '50');
+        dot.setAttribute('cy', '50');
+        dot.setAttribute('r', '3');
+        dot.setAttribute('fill', '#333');
+        svg.appendChild(dot);
+
+        // Hour hand
+        const hourHand = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        hourHand.setAttribute('x1', '50');
+        hourHand.setAttribute('y1', '50');
+        hourHand.setAttribute('x2', '50');
+        hourHand.setAttribute('y2', '24');
+        hourHand.setAttribute('stroke', '#333');
+        hourHand.setAttribute('stroke-width', '3.5');
+        hourHand.setAttribute('stroke-linecap', 'round');
+        hourHand.style.transformOrigin = '50px 50px';
+        hourHand.style.transform = 'rotate(0deg)';
+        svg.appendChild(hourHand);
+
+        // Minute hand
+        const minHand = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        minHand.setAttribute('x1', '50');
+        minHand.setAttribute('y1', '50');
+        minHand.setAttribute('x2', '50');
+        minHand.setAttribute('y2', '14');
+        minHand.setAttribute('stroke', '#333');
+        minHand.setAttribute('stroke-width', '2');
+        minHand.setAttribute('stroke-linecap', 'round');
+        minHand.style.transformOrigin = '50px 50px';
+        minHand.style.transform = 'rotate(0deg)';
+        svg.appendChild(minHand);
+
+        row.appendChild(svg);
+
+        // Animate: spin fast then ease into final position
+        const spinDelay = 100 + i * 150;
+        // Each clock spins a random number of full rotations before landing
+        const hourSpins = 2 + Math.floor(Math.random() * 3);  // 2-4 full spins
+        const minSpins = 3 + Math.floor(Math.random() * 4);   // 3-6 full spins
+        const totalHourDeg = hourSpins * 360 + targetHourDeg;
+        const totalMinDeg = minSpins * 360 + targetMinDeg;
+        const duration = 2000 + i * 100;
+
+        setTimeout(() => {
+          hourHand.style.transition = `transform ${duration}ms cubic-bezier(0.2, 0.8, 0.3, 1)`;
+          minHand.style.transition = `transform ${duration + 200}ms cubic-bezier(0.2, 0.8, 0.3, 1)`;
+          hourHand.style.transform = `rotate(${totalHourDeg}deg)`;
+          minHand.style.transform = `rotate(${totalMinDeg}deg)`;
+        }, spinDelay);
+      }
+    }
+
+    // ── Slot machine logic ──
+    function initSlotMachine(targetNumber) {
+      const container = document.getElementById('slot-machine');
+      if (!container) return;
+
+      const digits = String(targetNumber).split('');
+      container.innerHTML = '';
+
+      digits.forEach((finalDigit, i) => {
+        // Add comma separator
+        if (i > 0 && (digits.length - i) % 3 === 0) {
+          const sep = document.createElement('span');
+          sep.className = 'slot-separator';
+          sep.textContent = ',';
+          container.appendChild(sep);
+        }
+
+        const reel = document.createElement('div');
+        reel.className = 'slot-reel';
+
+        const digitEl = document.createElement('div');
+        digitEl.className = 'slot-digit';
+        digitEl.textContent = '0';
+        reel.appendChild(digitEl);
+        container.appendChild(reel);
+
+        // Each reel: rapidly cycle random digits, then stop on the final one
+        const spinDelay = 200 + i * 350;       // stagger start
+        const spinDuration = 1200 + i * 400;   // each reel spins longer
+        const interval = 50;                     // how fast digits flip
+
+        setTimeout(() => {
+          let elapsed = 0;
+          const timer = setInterval(() => {
+            digitEl.textContent = Math.floor(Math.random() * 10);
+            elapsed += interval;
+
+            if (elapsed >= spinDuration) {
+              clearInterval(timer);
+              // Land on the final digit
+              digitEl.textContent = finalDigit;
+              reel.classList.add('landed');
+            }
+          }, interval);
+        }, spinDelay);
+      });
+    }
+  </script>
+</body>
+</html>
