@@ -161,34 +161,103 @@
 
     .panel-busiest {
       grid-area: busiest;
-      background: #dda0dd;
-      color: #333;
+      background: #1a1a2e;
+      color: #fff;
       flex-direction: column;
-      gap: 12px;
+      gap: 0;
       overflow: hidden;
-      padding: 16px 24px;
+      padding: 0;
+      align-items: stretch;
+      justify-content: stretch;
     }
 
-    .trend-label {
+    .busiest-inner {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 20px 28px 16px;
+    }
+
+    /* Top section: label + big number */
+    .busiest-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .busiest-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .busiest-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .busiest-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .busiest-big-number {
+      font-size: 4.2rem;
+      font-weight: 800;
+      color: #e63946;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .busiest-unit {
       font-size: 1rem;
       font-weight: 600;
+      color: rgba(255,255,255,0.45);
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: #555;
+      margin-left: 6px;
     }
 
-    .clocks-row {
+    /* Chart area */
+    .busiest-chart {
+      flex: 1;
       display: flex;
-      gap: 20px;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: nowrap;
+      align-items: flex-end;
+      gap: 0;
+      min-height: 0;
+      padding-top: 8px;
     }
 
-    .clock-face {
-      width: 100px;
-      height: 100px;
-      flex-shrink: 0;
+    .busiest-chart-area {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Timestamp labels */
+    .busiest-timestamps {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0 0;
+    }
+
+    .busiest-timestamps span {
+      font-size: 0.6rem;
+      color: rgba(255,255,255,0.35);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    /* Animated highlight dot */
+    @keyframes pulseDot {
+      0%, 100% { r: 5; opacity: 1; }
+      50% { r: 8; opacity: 0.7; }
     }
 
     .panel-facts {
@@ -391,9 +460,22 @@
       <div class="counter-title">Shipments currently<br>out for delivery</div>
       <div class="slot-machine" id="slot-machine"></div>
     </div>
-    <div class="panel panel-busiest" id="trend-panel">
-      <div class="trend-label">Busiest Time on the Clock</div>
-      <div class="clocks-row" id="clocks-row"></div>
+    <div class="panel panel-busiest" id="busiest-panel">
+      <div class="busiest-inner">
+        <div class="busiest-header">
+          <div class="busiest-left">
+            <div class="busiest-title">Busiest time of the day</div>
+          </div>
+          <div>
+            <span class="busiest-big-number" id="busiest-time">09:23</span>
+            <span class="busiest-unit">PM</span>
+          </div>
+        </div>
+        <div class="busiest-chart">
+          <svg class="busiest-chart-area" id="busiest-svg" viewBox="0 0 500 120" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="busiest-timestamps" id="busiest-timestamps"></div>
+      </div>
     </div>
     <div class="panel panel-facts">Fixed Facts</div>
 
@@ -447,103 +529,171 @@
       // ── Slot machine ──
       initSlotMachine(4827);
 
-      // ── Clocks ──
-      initClocks();
+      // ── Busiest Time Chart ──
+      initBusiestChart();
     });
 
-    // ── Clock animation logic ──
-    function initClocks() {
-      const row = document.getElementById('clocks-row');
-      if (!row) return;
+    // ── Busiest time area chart ──
+    function initBusiestChart() {
+      const svg = document.getElementById('busiest-svg');
+      const tsContainer = document.getElementById('busiest-timestamps');
+      if (!svg || !tsContainer) return;
 
-      const clockCount = 12;
-      // Target: 1:34 PM → hour hand at 1h34m, minute hand at 34m
-      const targetHourDeg = (1 / 12) * 360 + (34 / 60) * 30; // ~47 degrees
-      const targetMinDeg = (34 / 60) * 360; // 204 degrees
+      // Timestamps from 6 PM to 11 PM (busiest evening window)
+      const timestamps = ['06:00 PM','07:00 PM','08:00 PM','09:00 PM','09:23 PM','10:00 PM','11:00 PM'];
+      const values =     [18, 35, 62, 88, 100, 72, 30]; // activity %, peak at 09:23
 
-      for (let i = 0; i < clockCount; i++) {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('class', 'clock-face');
-        svg.setAttribute('viewBox', '0 0 100 100');
+      // Render timestamp labels
+      timestamps.forEach(t => {
+        const span = document.createElement('span');
+        span.textContent = t;
+        tsContainer.appendChild(span);
+      });
 
-        // Clock circle
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('cx', '50');
-        circle.setAttribute('cy', '50');
-        circle.setAttribute('r', '45');
-        circle.setAttribute('fill', '#fff');
-        circle.setAttribute('stroke', '#555');
-        circle.setAttribute('stroke-width', '2.5');
-        svg.appendChild(circle);
+      const w = 500, h = 120;
+      const padX = 10;
+      const usableW = w - padX * 2;
+      const stepX = usableW / (values.length - 1);
 
-        // Hour ticks
-        for (let h = 0; h < 12; h++) {
-          const angle = (h / 12) * 360;
-          const rad = angle * Math.PI / 180;
-          const inner = 38, outer = 43;
-          const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          tick.setAttribute('x1', 50 + inner * Math.sin(rad));
-          tick.setAttribute('y1', 50 - inner * Math.cos(rad));
-          tick.setAttribute('x2', 50 + outer * Math.sin(rad));
-          tick.setAttribute('y2', 50 - outer * Math.cos(rad));
-          tick.setAttribute('stroke', '#333');
-          tick.setAttribute('stroke-width', h % 3 === 0 ? '2.5' : '1.2');
-          tick.setAttribute('stroke-linecap', 'round');
-          svg.appendChild(tick);
+      // Build points
+      const points = values.map((v, i) => ({
+        x: padX + i * stepX,
+        y: h - (v / 100) * (h - 10) - 5
+      }));
+
+      // Smooth curve helper (catmull-rom to bezier)
+      function catmullRomToBezier(pts) {
+        let d = `M ${pts[0].x},${pts[0].y}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(i - 1, 0)];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[Math.min(i + 2, pts.length - 1)];
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = p1.y + (p2.y - p0.y) / 6;
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = p2.y - (p3.y - p1.y) / 6;
+          d += ` C ${cp1x},${cp1y} ${cp2x},${cp2y} ${p2.x},${p2.y}`;
         }
-
-        // Center dot
-        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        dot.setAttribute('cx', '50');
-        dot.setAttribute('cy', '50');
-        dot.setAttribute('r', '3');
-        dot.setAttribute('fill', '#333');
-        svg.appendChild(dot);
-
-        // Hour hand
-        const hourHand = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        hourHand.setAttribute('x1', '50');
-        hourHand.setAttribute('y1', '50');
-        hourHand.setAttribute('x2', '50');
-        hourHand.setAttribute('y2', '24');
-        hourHand.setAttribute('stroke', '#333');
-        hourHand.setAttribute('stroke-width', '3.5');
-        hourHand.setAttribute('stroke-linecap', 'round');
-        hourHand.style.transformOrigin = '50px 50px';
-        hourHand.style.transform = 'rotate(0deg)';
-        svg.appendChild(hourHand);
-
-        // Minute hand
-        const minHand = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        minHand.setAttribute('x1', '50');
-        minHand.setAttribute('y1', '50');
-        minHand.setAttribute('x2', '50');
-        minHand.setAttribute('y2', '14');
-        minHand.setAttribute('stroke', '#333');
-        minHand.setAttribute('stroke-width', '2');
-        minHand.setAttribute('stroke-linecap', 'round');
-        minHand.style.transformOrigin = '50px 50px';
-        minHand.style.transform = 'rotate(0deg)';
-        svg.appendChild(minHand);
-
-        row.appendChild(svg);
-
-        // Animate: spin fast then ease into final position
-        const spinDelay = 100 + i * 150;
-        // Each clock spins a random number of full rotations before landing
-        const hourSpins = 2 + Math.floor(Math.random() * 3);  // 2-4 full spins
-        const minSpins = 3 + Math.floor(Math.random() * 4);   // 3-6 full spins
-        const totalHourDeg = hourSpins * 360 + targetHourDeg;
-        const totalMinDeg = minSpins * 360 + targetMinDeg;
-        const duration = 2000 + i * 100;
-
-        setTimeout(() => {
-          hourHand.style.transition = `transform ${duration}ms cubic-bezier(0.2, 0.8, 0.3, 1)`;
-          minHand.style.transition = `transform ${duration + 200}ms cubic-bezier(0.2, 0.8, 0.3, 1)`;
-          hourHand.style.transform = `rotate(${totalHourDeg}deg)`;
-          minHand.style.transform = `rotate(${totalMinDeg}deg)`;
-        }, spinDelay);
+        return d;
       }
+
+      const curvePath = catmullRomToBezier(points);
+
+      // Gradient definition
+      const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+      defs.innerHTML = `
+        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e63946" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#e63946" stop-opacity="0.03"/>
+        </linearGradient>
+        <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#c1121f"/>
+          <stop offset="50%" stop-color="#e63946"/>
+          <stop offset="100%" stop-color="#c1121f"/>
+        </linearGradient>
+      `;
+      svg.appendChild(defs);
+
+      // Subtle grid lines
+      for (let i = 0; i < 4; i++) {
+        const gy = 10 + i * ((h - 15) / 3);
+        const gridLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        gridLine.setAttribute('x1', padX);
+        gridLine.setAttribute('y1', gy);
+        gridLine.setAttribute('x2', w - padX);
+        gridLine.setAttribute('y2', gy);
+        gridLine.setAttribute('stroke', 'rgba(255,255,255,0.06)');
+        gridLine.setAttribute('stroke-width', '1');
+        svg.appendChild(gridLine);
+      }
+
+      // Area fill
+      const areaPath = curvePath + ` L ${points[points.length-1].x},${h} L ${points[0].x},${h} Z`;
+      const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      area.setAttribute('d', areaPath);
+      area.setAttribute('fill', 'url(#areaGrad)');
+      area.setAttribute('opacity', '0');
+      svg.appendChild(area);
+
+      // Line stroke
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      line.setAttribute('d', curvePath);
+      line.setAttribute('fill', 'none');
+      line.setAttribute('stroke', 'url(#lineGrad)');
+      line.setAttribute('stroke-width', '2.5');
+      line.setAttribute('stroke-linecap', 'round');
+      const totalLen = 1500; // approximate
+      line.setAttribute('stroke-dasharray', totalLen);
+      line.setAttribute('stroke-dashoffset', totalLen);
+      svg.appendChild(line);
+
+      // Data dots
+      const dots = [];
+      points.forEach((p, i) => {
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', p.x);
+        circle.setAttribute('cy', p.y);
+        circle.setAttribute('r', i === 4 ? 5 : 3); // peak dot bigger
+        circle.setAttribute('fill', i === 4 ? '#e63946' : 'rgba(255,255,255,0.7)');
+        circle.setAttribute('opacity', '0');
+        if (i === 4) {
+          // Pulse animation on peak
+          const anim = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
+          anim.setAttribute('attributeName', 'r');
+          anim.setAttribute('values', '5;8;5');
+          anim.setAttribute('dur', '2s');
+          anim.setAttribute('repeatCount', 'indefinite');
+          circle.appendChild(anim);
+          const animOp = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
+          animOp.setAttribute('attributeName', 'opacity');
+          animOp.setAttribute('values', '1;0.6;1');
+          animOp.setAttribute('dur', '2s');
+          animOp.setAttribute('repeatCount', 'indefinite');
+          circle.appendChild(animOp);
+        }
+        svg.appendChild(circle);
+        dots.push(circle);
+      });
+
+      // Vertical highlight line at peak (index 4)
+      const peakLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      peakLine.setAttribute('x1', points[4].x);
+      peakLine.setAttribute('y1', 0);
+      peakLine.setAttribute('x2', points[4].x);
+      peakLine.setAttribute('y2', h);
+      peakLine.setAttribute('stroke', '#e63946');
+      peakLine.setAttribute('stroke-width', '1');
+      peakLine.setAttribute('stroke-dasharray', '4 4');
+      peakLine.setAttribute('opacity', '0');
+      svg.appendChild(peakLine);
+
+      // Animate in
+      requestAnimationFrame(() => {
+        // Draw line
+        line.style.transition = 'stroke-dashoffset 2s ease-out';
+        line.setAttribute('stroke-dashoffset', '0');
+
+        // Fade in area
+        setTimeout(() => {
+          area.style.transition = 'opacity 1s ease';
+          area.setAttribute('opacity', '1');
+        }, 800);
+
+        // Fade in dots staggered
+        dots.forEach((dot, i) => {
+          setTimeout(() => {
+            dot.style.transition = 'opacity 0.4s ease';
+            dot.setAttribute('opacity', '1');
+          }, 600 + i * 200);
+        });
+
+        // Fade in peak line
+        setTimeout(() => {
+          peakLine.style.transition = 'opacity 0.6s ease';
+          peakLine.setAttribute('opacity', '0.3');
+        }, 1800);
+      });
     }
 
     // ── Slot machine logic ──
