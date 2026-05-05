@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=1920">
   <title>TV Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     * {
       margin: 0;
@@ -15,53 +18,173 @@
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      cursor: none;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background: #111;
     }
 
-    .dashboard {
-      display: grid;
+    /* ── Layout: nav on left, full-screen blocks on right ── */
+    .app {
+      display: flex;
       width: 100%;
       height: 100%;
-      grid-template-columns: 50% 25% 25%;
-      grid-template-rows: 33.33% 33.33% 33.34%;
-      grid-template-areas:
-        "map story   counter"
-        "map story   counter"
-        "map busiest busiest";
-      gap: 0;
     }
 
-    /* ── Placeholder panels ── */
-    .panel {
+    .nav-panel {
+      width: 80px;
+      height: 100%;
+      background: #1a1a1a;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-    }
-
-    .panel-story {
-      grid-area: story;
-      background: #F6F0E4;
-      color: #111;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      gap: 16px;
+      gap: 20px;
+      z-index: 100;
+      border-right: 1px solid #333;
     }
 
-    /* ── Flip cards grid ── */
+    .nav-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      border: none;
+      background: #2a2a2a;
+      color: #888;
+      font-size: 0.6rem;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.1;
+      padding: 4px;
+    }
+
+    .nav-btn:hover {
+      background: #3a3a3a;
+      color: #ccc;
+    }
+
+    .nav-btn.active {
+      background: #ed1b36;
+      color: #fff;
+    }
+
+    /* ── Blocks container ── */
+    .blocks-container {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .block {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .block.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ── Block 1: KMs Travelled ── */
+    .block-km {
+      background: #0a0a0a;
+      position: relative;
+    }
+
+    .rider-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .km-text-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .km-text-label {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 2.2rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-shadow: 0 0 20px rgba(0,0,0,0.8);
+    }
+
+    .km-number-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 100px;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      pointer-events: none;
+    }
+
+    .km-number-overlay.visible {
+      opacity: 1;
+    }
+
+    .km-text-number {
+      color: #ffffff;
+      font-size: 6rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .km-text-unit {
+      font-size: 2.2rem;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.5);
+      margin-left: 10px;
+    }
+
+    /* ── Block 2: Hub Cards ── */
+    .block-hubs {
+      background: #F6F0E4;
+    }
+
     .flip-cards-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       grid-template-rows: 1fr 1fr;
-      gap: 12px;
-      width: 100%;
-      height: 100%;
+      gap: 24px;
+      width: 60%;
+      height: 70%;
     }
 
     .flip-card-container {
@@ -88,28 +211,24 @@
       width: 100%;
       height: 100%;
       backface-visibility: hidden;
-      border-radius: 14px;
+      border-radius: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       overflow: hidden;
     }
 
-    .flip-card-front-face {
-      /* colored front */
-    }
-
     .flip-card-front-face .flip-card-label {
-      font-size: 1.3rem;
+      font-size: 2rem;
       font-weight: 800;
       color: #fff;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       text-align: center;
       line-height: 1.2;
-      padding: 0 12px;
+      padding: 0 16px;
     }
 
     .flip-card-back-face {
@@ -119,54 +238,49 @@
     }
 
     .flip-card-back-face .flip-card-stat {
-      font-size: 2.8rem;
+      font-size: 4rem;
       font-weight: 800;
       line-height: 1;
     }
 
     .flip-card-back-face .flip-card-desc {
-      font-size: 0.7rem;
+      font-size: 0.9rem;
       font-weight: 600;
       color: #666;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       text-align: center;
-      padding: 0 8px;
+      padding: 0 12px;
     }
 
-    .panel-counter {
-      grid-area: counter;
-      background: #8b0020;
-      color: #ffffff;
+    /* ── Block 3: Shipments Counter ── */
+    .block-counter {
+      background: #ed1b36;
       flex-direction: column;
-      gap: 0;
-      overflow: hidden;
+      gap: 32px;
     }
 
-    /* ── Flip clock counter ── */
     .counter-title {
-      font-size: 1.1rem;
+      font-size: 1.6rem;
       font-weight: 600;
       color: rgba(255, 255, 255, 0.85);
       text-transform: uppercase;
       letter-spacing: 0.12em;
       text-align: center;
-      padding: 0 16px;
-      margin-bottom: 24px;
       line-height: 1.4;
     }
 
     .flip-clock {
       display: flex;
-      gap: 6px;
+      gap: 10px;
       align-items: center;
       justify-content: center;
     }
 
     .flip-digit-wrapper {
       position: relative;
-      width: 56px;
-      height: 80px;
+      width: 90px;
+      height: 130px;
       perspective: 300px;
     }
 
@@ -177,17 +291,17 @@
       width: 100%;
       height: 50%;
       overflow: hidden;
-      background: #2a0010;
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid #5a0020;
+      border: 1px solid #ddd;
     }
 
     .flip-digit-top {
       top: 0;
-      border-radius: 8px 8px 0 0;
-      border-bottom: 1px solid #0a0005;
+      border-radius: 10px 10px 0 0;
+      border-bottom: 1px solid #ccc;
       align-items: flex-end;
     }
 
@@ -197,7 +311,7 @@
 
     .flip-digit-bottom {
       bottom: 0;
-      border-radius: 0 0 8px 8px;
+      border-radius: 0 0 10px 10px;
       border-top: none;
       align-items: flex-start;
     }
@@ -208,15 +322,14 @@
 
     .flip-digit-top span,
     .flip-digit-bottom span {
-      font-size: 3.4rem;
+      font-size: 4.5rem;
       font-weight: 800;
-      color: #ff1a1a;
+      color: #111111;
       font-variant-numeric: tabular-nums;
       line-height: 1;
       user-select: none;
     }
 
-    /* The flipping card */
     .flip-card {
       position: absolute;
       left: 0;
@@ -230,19 +343,19 @@
 
     .flip-card-front {
       top: 0;
-      background: #2a0010;
-      border-radius: 8px 8px 0 0;
-      border: 1px solid #5a0020;
-      border-bottom: 1px solid #0a0005;
+      background: #ffffff;
+      border-radius: 10px 10px 0 0;
+      border: 1px solid #ddd;
+      border-bottom: 1px solid #ccc;
       display: flex;
       align-items: flex-end;
       justify-content: center;
     }
 
     .flip-card-front span {
-      font-size: 3.4rem;
+      font-size: 4.5rem;
       font-weight: 800;
-      color: #ff1a1a;
+      color: #111111;
       font-variant-numeric: tabular-nums;
       line-height: 1;
       transform: translateY(50%);
@@ -250,10 +363,10 @@
 
     .flip-card-back {
       top: 0;
-      background: #2a0010;
-      border-radius: 8px 8px 0 0;
-      border: 1px solid #5a0020;
-      border-bottom: 1px solid #0a0005;
+      background: #ffffff;
+      border-radius: 10px 10px 0 0;
+      border: 1px solid #ddd;
+      border-bottom: 1px solid #ccc;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -261,423 +374,230 @@
     }
 
     .flip-card-back span {
-      font-size: 3.4rem;
+      font-size: 4.5rem;
       font-weight: 800;
-      color: #ff1a1a;
+      color: #111111;
       font-variant-numeric: tabular-nums;
       line-height: 1;
       transform: translateY(50%) scaleY(-1);
     }
 
-    .flip-separator {
-      font-size: 2.2rem;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.35);
-      margin: 0 -2px;
-    }
-
-    .panel-busiest {
-      grid-area: busiest;
-      background: #1a1a2e;
-      color: #fff;
+    /* ── Block 4: Busiest Time ── */
+    .block-busiest {
+      background: #91abbb;
       flex-direction: column;
-      gap: 0;
-      overflow: hidden;
-      padding: 0;
+      padding: 60px;
       align-items: stretch;
-      justify-content: stretch;
+      justify-content: space-between;
     }
 
-    .busiest-inner {
+    .strava-card {
       display: flex;
       flex-direction: column;
       height: 100%;
-      padding: 20px 28px 16px;
+      width: 100%;
+      justify-content: space-between;
     }
 
-    /* Top section: label + big number */
-    .busiest-header {
+    .strava-top {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      margin-bottom: 8px;
     }
 
-    .busiest-left {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .busiest-label {
-      font-size: 0.75rem;
-      font-weight: 500;
+    .strava-label {
+      font-size: 1.4rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.3;
     }
 
-    .busiest-title {
-      font-size: 1.15rem;
+    .strava-unit {
+      font-size: 1.4rem;
       font-weight: 700;
-      color: #fff;
-      line-height: 1.2;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.6);
     }
 
-    .busiest-big-number {
-      font-size: 4.2rem;
-      font-weight: 800;
-      color: #e63946;
-      line-height: 1;
-      letter-spacing: -0.03em;
+    .strava-number {
+      font-size: 8rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 0.85;
+      letter-spacing: -0.04em;
       font-variant-numeric: tabular-nums;
     }
 
-    .busiest-unit {
-      font-size: 1rem;
-      font-weight: 600;
-      color: rgba(255,255,255,0.45);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      margin-left: 6px;
+    .strava-colon {
+      font-size: 6.5rem;
+      font-weight: 900;
+      color: rgba(255,255,255,0.6);
+      margin: 0 -4px;
+      line-height: 0.85;
     }
 
-    /* Chart area */
-    .busiest-chart {
-      flex: 1;
+    .strava-bars {
       display: flex;
       align-items: flex-end;
       gap: 0;
-      min-height: 0;
-      padding-top: 8px;
+      height: 100px;
+      padding: 0;
     }
 
-    .busiest-chart-area {
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Timestamp labels */
-    .busiest-timestamps {
-      display: flex;
-      justify-content: space-between;
-      padding: 6px 0 0;
-    }
-
-    .busiest-timestamps span {
-      font-size: 0.6rem;
-      color: rgba(255,255,255,0.35);
-      font-weight: 500;
-      letter-spacing: 0.04em;
-    }
-
-    /* Animated highlight dot */
-    @keyframes pulseDot {
-      0%, 100% { r: 5; opacity: 1; }
-      50% { r: 8; opacity: 0.7; }
-    }
-
-    /* ── MAP section ── */
-    .map-section {
-      grid-area: map;
-      background: #0a0a0a;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .rider-canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* ── KM text overlay (label always visible, centered) ── */
-    .km-text-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+    .strava-bar-col {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      z-index: 5;
-      opacity: 0;
-      transition: opacity 0.5s ease;
-      pointer-events: none;
-    }
-
-    .km-text-overlay.visible {
-      opacity: 1;
-    }
-
-    .km-text-label {
-      color: rgba(255, 255, 255, 0.7);
-      font-size: 1.6rem;
-      font-weight: 400;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      text-shadow: 0 0 20px rgba(0,0,0,0.8);
-    }
-
-    /* ── KM number overlay (fades in after stripes dissolve) ── */
-    .km-number-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
+      gap: 6px;
       height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding-top: 100px;
-      z-index: 10;
-      opacity: 0;
-      transition: opacity 1.2s ease;
-      pointer-events: none;
+      justify-content: flex-end;
     }
 
-    .km-number-overlay.visible {
-      opacity: 1;
+    .strava-bar {
+      width: 60%;
+      border-radius: 4px 4px 0 0;
+      background: rgba(255,255,255,0.35);
+      min-height: 2px;
+      transition: height 1s ease-out, background 0.3s ease;
     }
 
-    .km-text-number {
-      color: #ffffff;
-      font-size: 4.5rem;
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: -0.02em;
+    .strava-bar.peak {
+      background: #fff;
     }
 
-    .km-text-unit {
-      font-size: 1.8rem;
-      font-weight: 400;
-      color: rgba(255, 255, 255, 0.5);
-      margin-left: 10px;
+    .strava-bar-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
   </style>
 </head>
 <body>
-  <div class="dashboard">
+  <div class="app">
+    <!-- ═══ Left Navigation ═══ -->
+    <nav class="nav-panel">
+      <button class="nav-btn active" data-block="0">KMs</button>
+      <button class="nav-btn" data-block="1">Hubs</button>
+      <button class="nav-btn" data-block="2">Ship</button>
+      <button class="nav-btn" data-block="3">Busy</button>
+    </nav>
 
-    <!-- ═══ MAP Section — Rider with Stripes ═══ -->
-    <div class="map-section">
-      <canvas class="rider-canvas" id="riderCanvas"></canvas>
-      <div class="km-text-overlay visible" id="kmLabel">
-        <div class="km-text-label">Total KMs travelled today</div>
-      </div>
-      <div class="km-number-overlay" id="kmNumber">
-        <span class="km-text-number">10,768,098</span>
-        <span class="km-text-unit">Kms</span>
-      </div>
-    </div>
+    <!-- ═══ Full-screen Blocks ═══ -->
+    <div class="blocks-container">
 
-    <!-- ═══ Panels ═══ -->
-    <div class="panel panel-story">
-      <div class="flip-cards-grid" id="flipCardsGrid"></div>
-    </div>
-    <div class="panel panel-counter">
-      <div class="counter-title">Shipments currently<br>out for delivery</div>
-      <div class="flip-clock" id="flip-clock"></div>
-    </div>
-    <div class="panel panel-busiest" id="busiest-panel">
-      <div class="busiest-inner">
-        <div class="busiest-header">
-          <div class="busiest-left">
-            <div class="busiest-title">Busiest time of the day</div>
-          </div>
-          <div>
-            <span class="busiest-big-number" id="busiest-time">09:23</span>
-            <span class="busiest-unit">PM</span>
-          </div>
+      <!-- Block 1: Total KMs Travelled -->
+      <div class="block block-km active" id="block-0">
+        <canvas class="rider-canvas" id="riderCanvas"></canvas>
+        <div class="km-text-overlay">
+          <div class="km-text-label">Total KMs travelled today</div>
         </div>
-        <div class="busiest-chart">
-          <svg class="busiest-chart-area" id="busiest-svg" viewBox="0 0 500 120" preserveAspectRatio="none"></svg>
+        <div class="km-number-overlay" id="kmNumber">
+          <span class="km-text-number">10,768,098</span>
+          <span class="km-text-unit">Kms</span>
         </div>
-        <div class="busiest-timestamps" id="busiest-timestamps"></div>
       </div>
+
+      <!-- Block 2: Hub Cards -->
+      <div class="block block-hubs" id="block-1">
+        <div class="flip-cards-grid" id="flipCardsGrid"></div>
+      </div>
+
+      <!-- Block 3: Shipments Counter -->
+      <div class="block block-counter" id="block-2">
+        <div class="counter-title">Shipments currently<br>out for delivery</div>
+        <div class="flip-clock" id="flip-clock"></div>
+      </div>
+
+      <!-- Block 4: Busiest Time -->
+      <div class="block block-busiest" id="block-3">
+        <div class="strava-card">
+          <div class="strava-top">
+            <div class="strava-label">Busiest time<br>of the day</div>
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <span class="strava-number">09</span>
+              <span class="strava-colon">:</span>
+              <span class="strava-number">23</span>
+              <span class="strava-unit">PM</span>
+            </div>
+          </div>
+          <div class="strava-bars" id="strava-bars"></div>
+        </div>
+      </div>
+
     </div>
   </div>
 
   <script>
 
     document.addEventListener('DOMContentLoaded', () => {
-      // ── Rider with stripes animation ──
+      // ── Navigation ──
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const blocks = document.querySelectorAll('.block');
+      let activeBlock = 0;
+
+      function showBlock(idx) {
+        blocks.forEach((b, i) => {
+          b.classList.toggle('active', i === idx);
+        });
+        navBtns.forEach((btn, i) => {
+          btn.classList.toggle('active', i === idx);
+        });
+        activeBlock = idx;
+
+        // Re-init animations when switching to a block
+        if (idx === 0) initRiderAnimation();
+        if (idx === 2) initFlipClock(4827);
+        if (idx === 3) initStravaBars();
+      }
+
+      navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          showBlock(parseInt(btn.dataset.block));
+        });
+      });
+
+      // Init all on load
       initRiderAnimation();
-
-      // ── Flip cards ──
       initFlipCards();
-
-      // ── Flip clock ──
       initFlipClock(4827);
-
-      // ── Busiest Time Chart ──
-      initBusiestChart();
+      initStravaBars();
     });
 
-    // ── Busiest time area chart ──
-    function initBusiestChart() {
-      const svg = document.getElementById('busiest-svg');
-      const tsContainer = document.getElementById('busiest-timestamps');
-      if (!svg || !tsContainer) return;
+    // ── Strava-style bar chart ──
+    function initStravaBars() {
+      const container = document.getElementById('strava-bars');
+      if (!container) return;
+      container.innerHTML = '';
 
-      // Timestamps from 6 PM to 11 PM (busiest evening window)
-      const timestamps = ['06:00 PM','07:00 PM','08:00 PM','09:00 PM','09:23 PM','10:00 PM','11:00 PM'];
-      const values =     [18, 35, 62, 88, 100, 72, 30]; // activity %, peak at 09:23
+      const hours = ['6PM','7PM','8PM','9PM','9:23','10PM','11PM'];
+      const values = [18, 35, 62, 88, 100, 72, 30];
+      const peakIdx = 4;
 
-      // Render timestamp labels
-      timestamps.forEach(t => {
-        const span = document.createElement('span');
-        span.textContent = t;
-        tsContainer.appendChild(span);
-      });
+      hours.forEach((label, i) => {
+        const col = document.createElement('div');
+        col.className = 'strava-bar-col';
 
-      const w = 500, h = 120;
-      const padX = 10;
-      const usableW = w - padX * 2;
-      const stepX = usableW / (values.length - 1);
+        const bar = document.createElement('div');
+        bar.className = 'strava-bar' + (i === peakIdx ? ' peak' : '');
+        bar.style.height = '0px';
 
-      // Build points
-      const points = values.map((v, i) => ({
-        x: padX + i * stepX,
-        y: h - (v / 100) * (h - 10) - 5
-      }));
+        const lbl = document.createElement('div');
+        lbl.className = 'strava-bar-label';
+        lbl.textContent = label;
 
-      // Smooth curve helper (catmull-rom to bezier)
-      function catmullRomToBezier(pts) {
-        let d = `M ${pts[0].x},${pts[0].y}`;
-        for (let i = 0; i < pts.length - 1; i++) {
-          const p0 = pts[Math.max(i - 1, 0)];
-          const p1 = pts[i];
-          const p2 = pts[i + 1];
-          const p3 = pts[Math.min(i + 2, pts.length - 1)];
-          const cp1x = p1.x + (p2.x - p0.x) / 6;
-          const cp1y = p1.y + (p2.y - p0.y) / 6;
-          const cp2x = p2.x - (p3.x - p1.x) / 6;
-          const cp2y = p2.y - (p3.y - p1.y) / 6;
-          d += ` C ${cp1x},${cp1y} ${cp2x},${cp2y} ${p2.x},${p2.y}`;
-        }
-        return d;
-      }
+        col.appendChild(bar);
+        col.appendChild(lbl);
+        container.appendChild(col);
 
-      const curvePath = catmullRomToBezier(points);
-
-      // Gradient definition
-      const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-      defs.innerHTML = `
-        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#e63946" stop-opacity="0.5"/>
-          <stop offset="100%" stop-color="#e63946" stop-opacity="0.03"/>
-        </linearGradient>
-        <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#c1121f"/>
-          <stop offset="50%" stop-color="#e63946"/>
-          <stop offset="100%" stop-color="#c1121f"/>
-        </linearGradient>
-      `;
-      svg.appendChild(defs);
-
-      // Subtle grid lines
-      for (let i = 0; i < 4; i++) {
-        const gy = 10 + i * ((h - 15) / 3);
-        const gridLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        gridLine.setAttribute('x1', padX);
-        gridLine.setAttribute('y1', gy);
-        gridLine.setAttribute('x2', w - padX);
-        gridLine.setAttribute('y2', gy);
-        gridLine.setAttribute('stroke', 'rgba(255,255,255,0.06)');
-        gridLine.setAttribute('stroke-width', '1');
-        svg.appendChild(gridLine);
-      }
-
-      // Area fill
-      const areaPath = curvePath + ` L ${points[points.length-1].x},${h} L ${points[0].x},${h} Z`;
-      const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      area.setAttribute('d', areaPath);
-      area.setAttribute('fill', 'url(#areaGrad)');
-      area.setAttribute('opacity', '0');
-      svg.appendChild(area);
-
-      // Line stroke
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      line.setAttribute('d', curvePath);
-      line.setAttribute('fill', 'none');
-      line.setAttribute('stroke', 'url(#lineGrad)');
-      line.setAttribute('stroke-width', '2.5');
-      line.setAttribute('stroke-linecap', 'round');
-      const totalLen = 1500; // approximate
-      line.setAttribute('stroke-dasharray', totalLen);
-      line.setAttribute('stroke-dashoffset', totalLen);
-      svg.appendChild(line);
-
-      // Data dots
-      const dots = [];
-      points.forEach((p, i) => {
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('cx', p.x);
-        circle.setAttribute('cy', p.y);
-        circle.setAttribute('r', i === 4 ? 5 : 3); // peak dot bigger
-        circle.setAttribute('fill', i === 4 ? '#e63946' : 'rgba(255,255,255,0.7)');
-        circle.setAttribute('opacity', '0');
-        if (i === 4) {
-          // Pulse animation on peak
-          const anim = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
-          anim.setAttribute('attributeName', 'r');
-          anim.setAttribute('values', '5;8;5');
-          anim.setAttribute('dur', '2s');
-          anim.setAttribute('repeatCount', 'indefinite');
-          circle.appendChild(anim);
-          const animOp = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
-          animOp.setAttribute('attributeName', 'opacity');
-          animOp.setAttribute('values', '1;0.6;1');
-          animOp.setAttribute('dur', '2s');
-          animOp.setAttribute('repeatCount', 'indefinite');
-          circle.appendChild(animOp);
-        }
-        svg.appendChild(circle);
-        dots.push(circle);
-      });
-
-      // Vertical highlight line at peak (index 4)
-      const peakLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      peakLine.setAttribute('x1', points[4].x);
-      peakLine.setAttribute('y1', 0);
-      peakLine.setAttribute('x2', points[4].x);
-      peakLine.setAttribute('y2', h);
-      peakLine.setAttribute('stroke', '#e63946');
-      peakLine.setAttribute('stroke-width', '1');
-      peakLine.setAttribute('stroke-dasharray', '4 4');
-      peakLine.setAttribute('opacity', '0');
-      svg.appendChild(peakLine);
-
-      // Animate in
-      requestAnimationFrame(() => {
-        // Draw line
-        line.style.transition = 'stroke-dashoffset 2s ease-out';
-        line.setAttribute('stroke-dashoffset', '0');
-
-        // Fade in area
         setTimeout(() => {
-          area.style.transition = 'opacity 1s ease';
-          area.setAttribute('opacity', '1');
-        }, 800);
-
-        // Fade in dots staggered
-        dots.forEach((dot, i) => {
-          setTimeout(() => {
-            dot.style.transition = 'opacity 0.4s ease';
-            dot.setAttribute('opacity', '1');
-          }, 600 + i * 200);
-        });
-
-        // Fade in peak line
-        setTimeout(() => {
-          peakLine.style.transition = 'opacity 0.6s ease';
-          peakLine.setAttribute('opacity', '0.3');
-        }, 1800);
+          bar.style.height = (values[i] / 100 * 80) + 'px';
+        }, 300 + i * 120);
       });
     }
 
@@ -700,7 +620,6 @@
       const cx = W / 2;
       const cy = H / 2;
 
-      // 3 stripe colors: red, black, white
       const stripeColors = [
         { fill: '#c41030', border: '#1a1a1a' },
         { fill: '#1a1a1a', border: '#333333' },
@@ -710,14 +629,12 @@
       const stripeWidth = 16;
       const stripeGap = 3;
 
-      // Build a horizontal spiral that wraps left-to-right around the center text
-      // Like a spring/coil viewed from the side, progressing from left to right
       function buildSpiralPath() {
         const pts = [];
         const totalLoops = 6;
         const stepsPerLoop = 80;
         const totalSteps = totalLoops * stepsPerLoop;
-        const radiusY = H * 0.35; // vertical amplitude
+        const radiusY = H * 0.35;
         const startX = -60;
         const endX = W + 60;
 
@@ -729,110 +646,49 @@
           pts.push({ x, y });
         }
 
-        // Exit off right edge
         const lastPt = pts[pts.length - 1];
         for (let i = 1; i <= 30; i++) {
           const t = i / 30;
           pts.push({ x: lastPt.x + 100 * t, y: lastPt.y });
         }
-
         return pts;
       }
 
       const spiralPath = buildSpiralPath();
-
       let currentStep = 0;
       const speed = 2;
-      let phase = 'riding'; // 'riding' | 'dissolving' | 'done'
+      let phase = 'riding';
       let dissolveAlpha = 1;
       const trail = [];
 
-      // Draw the delivery rider (2-wheeler bike)
       function drawRider(x, y, angle) {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(angle);
-        const s = 0.7;
-        ctx.scale(s, s);
+        ctx.scale(0.7, 0.7);
 
-        // Back wheel
-        ctx.beginPath();
-        ctx.arc(-18, 12, 8, 0, Math.PI * 2);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(-18, 12, 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-
-        // Front wheel
-        ctx.beginPath();
-        ctx.arc(18, 12, 8, 0, Math.PI * 2);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(18, 12, 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-
-        // Frame
-        ctx.beginPath();
-        ctx.moveTo(-18, 5);
-        ctx.lineTo(-6, -8);
-        ctx.lineTo(12, -8);
-        ctx.lineTo(18, 5);
-        ctx.strokeStyle = '#c41030';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        // Handlebar
-        ctx.beginPath();
-        ctx.moveTo(12, -8);
-        ctx.lineTo(14, -18);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.5;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(10, -18);
-        ctx.lineTo(18, -18);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        // Rider head
-        ctx.beginPath();
-        ctx.arc(0, -22, 6, 0, Math.PI * 2);
-        ctx.fillStyle = '#c41030';
-        ctx.fill();
-
-        // Torso
-        ctx.beginPath();
-        ctx.moveTo(0, -16);
-        ctx.lineTo(0, -4);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-
-        // Arms
-        ctx.beginPath();
-        ctx.moveTo(0, -12);
-        ctx.quadraticCurveTo(8, -12, 13, -16);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        // Delivery box
-        ctx.fillStyle = '#c41030';
-        ctx.strokeStyle = '#1a1a1a';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(-14, -20, 10, 10, 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(-18, 12, 8, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.beginPath(); ctx.arc(-18, 12, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.beginPath(); ctx.arc(18, 12, 8, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.beginPath(); ctx.arc(18, 12, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-18, 5); ctx.lineTo(-6, -8); ctx.lineTo(12, -8); ctx.lineTo(18, 5);
+        ctx.strokeStyle = '#c41030'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(12, -8); ctx.lineTo(14, -18);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(10, -18); ctx.lineTo(18, -18);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -22, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#c41030'; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(0, -4);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -12); ctx.quadraticCurveTo(8, -12, 13, -16);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#c41030'; ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(-14, -20, 10, 10, 2); ctx.fill(); ctx.stroke();
 
         ctx.restore();
       }
@@ -842,115 +698,67 @@
         ctx.globalAlpha = alpha;
         for (let s = 0; s < stripeColors.length; s++) {
           const offset = (s - 1) * (stripeWidth + stripeGap);
-
-          // Border
           ctx.beginPath();
           for (let i = 0; i < points.length; i++) {
             const p = points[i];
             let nx = 0, ny = -1;
             if (i < points.length - 1) {
-              const dx = points[i + 1].x - p.x;
-              const dy = points[i + 1].y - p.y;
-              const len = Math.sqrt(dx * dx + dy * dy) || 1;
-              nx = -dy / len;
-              ny = dx / len;
+              const dx = points[i+1].x - p.x, dy = points[i+1].y - p.y;
+              const len = Math.sqrt(dx*dx+dy*dy)||1; nx = -dy/len; ny = dx/len;
             } else if (i > 0) {
-              const dx = p.x - points[i - 1].x;
-              const dy = p.y - points[i - 1].y;
-              const len = Math.sqrt(dx * dx + dy * dy) || 1;
-              nx = -dy / len;
-              ny = dx / len;
+              const dx = p.x - points[i-1].x, dy = p.y - points[i-1].y;
+              const len = Math.sqrt(dx*dx+dy*dy)||1; nx = -dy/len; ny = dx/len;
             }
-            const ox = p.x + nx * offset;
-            const oy = p.y + ny * offset;
-            if (i === 0) ctx.moveTo(ox, oy);
-            else ctx.lineTo(ox, oy);
+            const ox = p.x+nx*offset, oy = p.y+ny*offset;
+            if (i===0) ctx.moveTo(ox,oy); else ctx.lineTo(ox,oy);
           }
           ctx.strokeStyle = stripeColors[s].border;
-          ctx.lineWidth = stripeWidth + 2;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.stroke();
-
-          // Fill
+          ctx.lineWidth = stripeWidth+2; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke();
           ctx.beginPath();
           for (let i = 0; i < points.length; i++) {
             const p = points[i];
             let nx = 0, ny = -1;
             if (i < points.length - 1) {
-              const dx = points[i + 1].x - p.x;
-              const dy = points[i + 1].y - p.y;
-              const len = Math.sqrt(dx * dx + dy * dy) || 1;
-              nx = -dy / len;
-              ny = dx / len;
+              const dx = points[i+1].x - p.x, dy = points[i+1].y - p.y;
+              const len = Math.sqrt(dx*dx+dy*dy)||1; nx = -dy/len; ny = dx/len;
             } else if (i > 0) {
-              const dx = p.x - points[i - 1].x;
-              const dy = p.y - points[i - 1].y;
-              const len = Math.sqrt(dx * dx + dy * dy) || 1;
-              nx = -dy / len;
-              ny = dx / len;
+              const dx = p.x - points[i-1].x, dy = p.y - points[i-1].y;
+              const len = Math.sqrt(dx*dx+dy*dy)||1; nx = -dy/len; ny = dx/len;
             }
-            const ox = p.x + nx * offset;
-            const oy = p.y + ny * offset;
-            if (i === 0) ctx.moveTo(ox, oy);
-            else ctx.lineTo(ox, oy);
+            const ox = p.x+nx*offset, oy = p.y+ny*offset;
+            if (i===0) ctx.moveTo(ox,oy); else ctx.lineTo(ox,oy);
           }
           ctx.strokeStyle = stripeColors[s].fill;
-          ctx.lineWidth = stripeWidth;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.stroke();
+          ctx.lineWidth = stripeWidth; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke();
         }
         ctx.globalAlpha = 1;
       }
 
       function frame() {
         ctx.clearRect(0, 0, W, H);
-
         if (phase === 'riding') {
-          // Advance along spiral
           for (let i = 0; i < speed && currentStep < spiralPath.length; i++) {
-            trail.push(spiralPath[currentStep]);
-            currentStep++;
+            trail.push(spiralPath[currentStep]); currentStep++;
           }
-
-          // Draw trail
           drawStripeTrail(trail, 1);
-
-          // Draw rider
           if (trail.length >= 2) {
-            const last = trail[trail.length - 1];
-            const prev = trail[trail.length - 2];
-            const angle = Math.atan2(last.y - prev.y, last.x - prev.x);
-            drawRider(last.x, last.y, angle);
+            const last = trail[trail.length-1], prev = trail[trail.length-2];
+            drawRider(last.x, last.y, Math.atan2(last.y-prev.y, last.x-prev.x));
           }
-
-          // Check if done
-          if (currentStep >= spiralPath.length) {
-            phase = 'dissolving';
-          }
-
+          if (currentStep >= spiralPath.length) phase = 'dissolving';
           requestAnimationFrame(frame);
-
         } else if (phase === 'dissolving') {
           dissolveAlpha -= 0.015;
           if (dissolveAlpha <= 0) {
-            dissolveAlpha = 0;
-            phase = 'done';
             ctx.clearRect(0, 0, W, H);
-            // Show the KM number
-            setTimeout(() => {
-              if (kmNumber) kmNumber.classList.add('visible');
-            }, 200);
+            setTimeout(() => { if (kmNumber) kmNumber.classList.add('visible'); }, 200);
             return;
           }
-
           drawStripeTrail(trail, dissolveAlpha);
           requestAnimationFrame(frame);
         }
       }
 
-      // Start after a brief delay
       setTimeout(() => requestAnimationFrame(frame), 500);
     }
 
@@ -969,11 +777,9 @@
       cards.forEach((card, idx) => {
         const container = document.createElement('div');
         container.className = 'flip-card-container';
-
         const inner = document.createElement('div');
         inner.className = 'flip-card-inner';
 
-        // Front face
         const front = document.createElement('div');
         front.className = 'flip-card-face flip-card-front-face';
         front.style.background = card.color;
@@ -982,7 +788,6 @@
         frontLabel.textContent = card.label;
         front.appendChild(frontLabel);
 
-        // Back face
         const back = document.createElement('div');
         back.className = 'flip-card-face flip-card-back-face';
         const backStat = document.createElement('div');
@@ -1000,20 +805,13 @@
         container.appendChild(inner);
         grid.appendChild(container);
 
-        // Auto-flip animation: stagger each card
         const flipDelay = 1000 + idx * 600;
-        setTimeout(() => {
-          container.classList.add('flipped');
-        }, flipDelay);
+        setTimeout(() => { container.classList.add('flipped'); }, flipDelay);
 
-        // Then flip back and keep cycling
         function cycleFlip() {
           setTimeout(() => {
             container.classList.remove('flipped');
-            setTimeout(() => {
-              container.classList.add('flipped');
-              cycleFlip();
-            }, 3000);
+            setTimeout(() => { container.classList.add('flipped'); cycleFlip(); }, 3000);
           }, 4000);
         }
         setTimeout(cycleFlip, flipDelay + 700);
@@ -1024,32 +822,21 @@
     function initFlipClock(targetNumber) {
       const container = document.getElementById('flip-clock');
       if (!container) return;
-
-      const digits = String(targetNumber).split('');
       container.innerHTML = '';
 
+      const digits = String(targetNumber).split('');
       const digitEls = [];
 
       digits.forEach((finalDigit, i) => {
-        // Add comma separator
-        if (i > 0 && (digits.length - i) % 3 === 0) {
-          const sep = document.createElement('span');
-          sep.className = 'flip-separator';
-          sep.textContent = ',';
-          container.appendChild(sep);
-        }
-
         const wrapper = document.createElement('div');
         wrapper.className = 'flip-digit-wrapper';
 
-        // Static top half (shows current digit)
         const top = document.createElement('div');
         top.className = 'flip-digit-top';
         const topSpan = document.createElement('span');
         topSpan.textContent = '0';
         top.appendChild(topSpan);
 
-        // Static bottom half (shows current digit)
         const bottom = document.createElement('div');
         bottom.className = 'flip-digit-bottom';
         const bottomSpan = document.createElement('span');
@@ -1060,32 +847,23 @@
         wrapper.appendChild(bottom);
         container.appendChild(wrapper);
 
-        digitEls.push({
-          wrapper,
-          topSpan,
-          bottomSpan,
-          currentDigit: 0,
-          finalDigit: parseInt(finalDigit),
-          index: i
-        });
+        digitEls.push({ wrapper, topSpan, bottomSpan, currentDigit: 0, finalDigit: parseInt(finalDigit) });
       });
 
-      // Animate each digit: flip through numbers and land on final
       digitEls.forEach((el, idx) => {
-        const totalFlips = 8 + idx * 3 + el.finalDigit; // more flips for later digits
-        const flipDuration = 120; // ms per flip
-        const startDelay = 300 + idx * 400;
+        const totalFlips = 8 + idx * 3 + el.finalDigit;
+        const flipDuration = 120;
+        const reverseIdx = digitEls.length - 1 - idx;
+        const startDelay = 300 + reverseIdx * 400;
         let flipCount = 0;
 
         setTimeout(() => {
           function doFlip() {
             if (flipCount >= totalFlips) return;
-
             flipCount++;
             const isLast = flipCount === totalFlips;
             const nextDigit = isLast ? el.finalDigit : Math.floor(Math.random() * 10);
 
-            // Create flip card (top half that flips down)
             const flipCard = document.createElement('div');
             flipCard.className = 'flip-card flip-card-front';
             const flipSpan = document.createElement('span');
@@ -1096,28 +874,20 @@
             flipCard.style.zIndex = '2';
             el.wrapper.appendChild(flipCard);
 
-            // Update bottom to show next digit immediately (hidden behind flip)
             el.bottomSpan.textContent = nextDigit;
 
-            // Trigger flip
             requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                flipCard.style.transform = 'rotateX(-90deg)';
-              });
+              requestAnimationFrame(() => { flipCard.style.transform = 'rotateX(-90deg)'; });
             });
 
-            // After flip halfway, update top and remove card
             setTimeout(() => {
               el.topSpan.textContent = nextDigit;
               el.currentDigit = nextDigit;
               if (flipCard.parentNode) flipCard.parentNode.removeChild(flipCard);
-
-              // Schedule next flip (slow down toward the end)
               const slowdown = flipCount > totalFlips - 3 ? 2 : 1;
               setTimeout(doFlip, flipDuration * slowdown);
             }, flipDuration);
           }
-
           doFlip();
         }, startDelay);
       });
