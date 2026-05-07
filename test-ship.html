@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Test Ship</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { width:100vw; height:100vh; background:#ed1b36; font-family:'Inter',sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:32px; }
+.title { font-size:1.6rem; font-weight:600; color:rgba(255,255,255,0.85); text-transform:uppercase; letter-spacing:0.12em; text-align:center; }
+.clock { display:flex; gap:10px; align-items:center; justify-content:center; }
+.digit { position:relative; width:90px; height:130px; }
+.digit-top, .digit-bot { position:absolute; left:0; width:100%; height:50%; overflow:hidden; background:#fff; display:flex; align-items:center; justify-content:center; border:1px solid #ddd; }
+.digit-top { top:0; border-radius:10px 10px 0 0; border-bottom:1px solid #ccc; align-items:flex-end; }
+.digit-top span { transform:translateY(50%); font-size:4.5rem; font-weight:800; color:#111; }
+.digit-bot { bottom:0; border-radius:0 0 10px 10px; border-top:none; align-items:flex-start; }
+.digit-bot span { transform:translateY(-50%); font-size:4.5rem; font-weight:800; color:#111; }
+</style>
+</head>
+<body>
+<div class="title">Time between<br>new shipments</div>
+<div class="clock" id="clock"></div>
+<script>
+var box = document.getElementById('clock');
+var digits = ['0','0',':','2','6'];
+digits.forEach(function(d) {
+  if (d === ':') {
+    var sep = document.createElement('span');
+    sep.textContent = ':';
+    sep.style.cssText = 'font-size:4rem;font-weight:800;color:rgba(255,255,255,0.5);margin:0 6px;';
+    box.appendChild(sep);
+    return;
+  }
+  var w = document.createElement('div'); w.className='digit';
+  var top = document.createElement('div'); top.className='digit-top';
+  var ts = document.createElement('span'); ts.textContent=d; top.appendChild(ts);
+  var bot = document.createElement('div'); bot.className='digit-bot';
+  var bs = document.createElement('span'); bs.textContent=d; bot.appendChild(bs);
+  w.appendChild(top); w.appendChild(bot); box.appendChild(w);
+});
+</script>
+</body>
+</html>

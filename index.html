@@ -8,890 +8,722 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 100vw; height: 100vh; overflow: hidden; font-family: 'Inter', sans-serif; background: #111; }
 
-    body {
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #111;
-    }
+    .app { position: relative; width: 100%; height: 100%; }
 
-    /* ── Layout: nav on left, full-screen blocks on right ── */
-    .app {
-      display: flex;
-      width: 100%;
-      height: 100%;
+    .nav-bar {
+      position: absolute; top: 0; left: 0; width: 100%; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px; padding: 16px 20px; background: rgba(0,0,0,0.3);
     }
-
-    .nav-panel {
-      width: 80px;
-      height: 100%;
-      background: #1a1a1a;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-      z-index: 100;
-      border-right: 1px solid #333;
+    .nav-pill {
+      padding: 8px 18px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.5);
+      background: transparent; color: rgba(255,255,255,0.8); font-size: 0.7rem; font-weight: 600;
+      font-family: 'Inter', sans-serif; text-transform: uppercase; letter-spacing: 0.06em;
+      cursor: pointer; transition: all 0.3s ease; white-space: nowrap;
     }
+    .nav-pill:hover { background: rgba(255,255,255,0.1); color: #fff; border-color: #fff; }
+    .nav-pill.active { background: rgba(255,255,255,0.15); color: #fff; border-color: #fff; }
 
-    .nav-btn {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      border: none;
-      background: #2a2a2a;
-      color: #888;
-      font-size: 0.6rem;
-      font-weight: 700;
-      font-family: 'Inter', sans-serif;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      line-height: 1.1;
-      padding: 4px;
-    }
-
-    .nav-btn:hover {
-      background: #3a3a3a;
-      color: #ccc;
-    }
-
-    .nav-btn.active {
-      background: #ed1b36;
-      color: #fff;
-    }
-
-    /* ── Blocks container ── */
-    .blocks-container {
-      flex: 1;
-      height: 100%;
-      position: relative;
-      overflow: hidden;
-    }
-
+    .blocks-container { width: 100%; height: 100%; position: relative; overflow: hidden; }
     .block {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.6s ease;
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      display: none; align-items: center; justify-content: center;
     }
+    .block.active { display: flex !important; }
 
-    .block.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    /* ── Block 0: KMs ── */
+    .block-km { background: #000; flex-direction: column; padding: 0; }
+    .km-top { width: 100%; height: 55%; background: linear-gradient(180deg, #87CEEB 0%, #B0E0F0 60%, #d4eef7 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .km-h1 { font-size: 3.5rem; font-weight: 800; color: #1a1a1a; text-align: center; }
+    .km-h2 { font-size: 5.5rem; font-weight: 900; color: #ed1b36; text-align: center; letter-spacing: -0.03em; }
+    .km-bottom { width: 100%; height: 45%; background: #2a2a2a; position: relative; overflow: hidden; }
+    .km-bottom canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 
-    /* ── Block 1: KMs Travelled ── */
-    .block-km {
-      background: #0a0a0a;
-      position: relative;
-    }
+    /* ── Block 1: Story (Playing Cards) ── */
+    .block-story { background: #000 center/cover no-repeat; flex-direction: column; gap: 30px; padding: 50px; position: relative; }
+    .block-story.opt-a { background-image: url('images/hub-aerial.jpg'); }
+    .block-story.opt-b { background-image: url('images/hub-interior.jpg'); }
+    .block-story::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.55); }
+    .block-story > * { position: relative; z-index: 1; }
+    .story-header { font-size: 2.2rem; font-weight: 700; color: #fff; text-align: center; }
+    .cards-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 20px; width: 45%; height: 60%; }
+    .card-wrap { perspective: 800px; }
+    .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.8s cubic-bezier(0.4,0,0.2,1); transform-style: preserve-3d; }
+    .card-wrap.flipped .card-inner { transform: rotateY(180deg); }
+    .card-face { position: absolute; top: 0; left: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
+    .card-front { background: #c41030; }
+    .card-front .card-inset { position: absolute; top: 5px; left: 5px; right: 5px; bottom: 5px; border: 2px solid rgba(255,255,255,0.3); border-radius: 9px; }
+    .card-front .suit-tl, .card-front .suit-br { position: absolute; font-size: 1.2rem; color: rgba(255,255,255,0.5); }
+    .card-front .suit-tl { top: 12px; left: 12px; }
+    .card-front .suit-br { bottom: 12px; right: 12px; transform: rotate(180deg); }
+    .card-front .card-name { font-size: 1.5rem; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card-back { transform: rotateY(180deg); background: #fff; }
+    .card-back .card-inset-b { position: absolute; top: 5px; left: 5px; right: 5px; bottom: 5px; border: 2px solid; border-radius: 9px; }
+    .card-back .suit-tl-b, .card-back .suit-br-b { position: absolute; font-size: 1.2rem; }
+    .card-back .suit-tl-b { top: 12px; left: 12px; }
+    .card-back .suit-br-b { bottom: 12px; right: 12px; transform: rotate(180deg); }
+    .card-back .card-pct { font-size: 3.2rem; font-weight: 900; }
+    .card-back .card-desc { font-size: 0.65rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.08em; }
 
-    .rider-canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-    }
+    /* ── Block 2: Shipments Counter ── */
+    .block-counter { background: #ed1b36; flex-direction: column; gap: 32px; }
+    .counter-title { font-size: 1.6rem; font-weight: 600; color: rgba(255,255,255,0.85); text-transform: uppercase; letter-spacing: 0.12em; text-align: center; line-height: 1.4; }
+    .flip-clock { display: flex; gap: 10px; align-items: center; justify-content: center; }
+    .fdigit { position: relative; width: 90px; height: 130px; perspective: 300px; }
+    .fdigit-top, .fdigit-bot { position: absolute; left: 0; width: 100%; height: 50%; overflow: hidden; background: #fff; display: flex; align-items: center; justify-content: center; border: 1px solid #ddd; }
+    .fdigit-top { top: 0; border-radius: 10px 10px 0 0; border-bottom: 1px solid #ccc; align-items: flex-end; }
+    .fdigit-top span { transform: translateY(50%); }
+    .fdigit-bot { bottom: 0; border-radius: 0 0 10px 10px; border-top: none; align-items: flex-start; }
+    .fdigit-bot span { transform: translateY(-50%); }
+    .fdigit-top span, .fdigit-bot span { font-size: 4.5rem; font-weight: 800; color: #111; font-variant-numeric: tabular-nums; line-height: 1; }
+    .fcard { position: absolute; left: 0; top: 0; width: 100%; height: 50%; overflow: hidden; transform-origin: bottom center; backface-visibility: hidden; z-index: 2; background: #fff; border-radius: 10px 10px 0 0; border: 1px solid #ddd; border-bottom: 1px solid #ccc; display: flex; align-items: flex-end; justify-content: center; }
+    .fcard span { font-size: 4.5rem; font-weight: 800; color: #111; font-variant-numeric: tabular-nums; line-height: 1; transform: translateY(50%); }
 
-    .km-text-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 5;
-      pointer-events: none;
-    }
+    /* ── Block 3: Busiest Time ── */
+    .block-busy { background: #fff; flex-direction: column; padding: 40px 50px; align-items: stretch; justify-content: flex-start; gap: 20px; }
+    .busy-header { display: flex; align-items: flex-start; justify-content: space-between; }
+    .busy-label { font-size: 1.4rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: #222; line-height: 1.3; }
+    .busy-time { display: flex; align-items: baseline; gap: 8px; }
+    .busy-num { font-size: 5rem; font-weight: 900; color: #222; line-height: 0.85; letter-spacing: -0.04em; }
+    .busy-colon { font-size: 4rem; font-weight: 900; color: rgba(0,0,0,0.3); margin: 0 -4px; line-height: 0.85; }
+    .busy-unit { font-size: 1.2rem; font-weight: 700; text-transform: uppercase; color: rgba(0,0,0,0.4); }
+    .busy-graph { display: flex; flex-direction: row; align-items: flex-end; gap: 4px; padding-top: 20px; height: 65vh; }
+    .busy-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+    .busy-bar-track { width: 100%; height: 100%; position: relative; border-radius: 4px; background: rgba(0,0,0,0.06); }
+    .busy-bar-fill { position: absolute; bottom: 0; left: 0; width: 100%; border-radius: 4px; transition: height 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .busy-bar-lbl { font-size: 0.45rem; font-weight: 500; color: rgba(0,0,0,0.5); text-align: center; line-height: 1.2; }
 
-    .km-text-label {
-      color: rgba(255, 255, 255, 0.7);
-      font-size: 2.2rem;
-      font-weight: 400;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      text-shadow: 0 0 20px rgba(0,0,0,0.8);
-    }
+    /* ── Block 4: Map ── */
+    .block-map { background: #000; position: relative; }
+    .block-map canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .map-left { position: absolute; left: 0; top: 0; width: 50%; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 80px; gap: 6px; z-index: 5; }
+    .map-h1 { font-size: 3.2rem; font-weight: 300; color: #fff; line-height: 1.15; opacity: 0; transform: translateY(30px); transition: opacity 1.2s ease, transform 1.2s ease; margin-bottom: 14px; }
+    .map-h1.vis { opacity: 1; transform: translateY(0); }
+    .map-loc { font-size: 1.2rem; font-weight: 500; color: #ed1b36; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0; transform: translateY(20px); transition: opacity 1s ease 0.3s, transform 1s ease 0.3s; }
+    .map-loc.vis { opacity: 1; transform: translateY(0); }
+    .map-pin { font-size: 1.2rem; font-weight: 500; color: #ed1b36; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0; transition: opacity 0.8s ease; }
+    .map-pin.vis { opacity: 1; }
 
-    .km-number-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding-top: 100px;
-      z-index: 10;
-      opacity: 0;
-      transition: opacity 1.2s ease;
-      pointer-events: none;
-    }
-
-    .km-number-overlay.visible {
-      opacity: 1;
-    }
-
-    .km-text-number {
-      color: #ffffff;
-      font-size: 6rem;
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: -0.02em;
-    }
-
-    .km-text-unit {
-      font-size: 2.2rem;
-      font-weight: 400;
-      color: rgba(255, 255, 255, 0.5);
-      margin-left: 10px;
-    }
-
-    /* ── Block 2: Hub Cards ── */
-    .block-hubs {
-      background: #F6F0E4;
-    }
-
-    .flip-cards-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      gap: 24px;
-      width: 60%;
-      height: 70%;
-    }
-
-    .flip-card-container {
-      perspective: 800px;
-      cursor: pointer;
-    }
-
-    .flip-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
-      transform-style: preserve-3d;
-    }
-
-    .flip-card-container.flipped .flip-card-inner {
-      transform: rotateY(180deg);
-    }
-
-    .flip-card-face {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      backface-visibility: hidden;
-      border-radius: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 8px;
-      overflow: hidden;
-    }
-
-    .flip-card-front-face .flip-card-label {
-      font-size: 2rem;
-      font-weight: 800;
-      color: #fff;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      text-align: center;
-      line-height: 1.2;
-      padding: 0 16px;
-    }
-
-    .flip-card-back-face {
-      transform: rotateY(180deg);
-      background: #fff;
-      border: 2px solid #eee;
-    }
-
-    .flip-card-back-face .flip-card-stat {
-      font-size: 4rem;
-      font-weight: 800;
-      line-height: 1;
-    }
-
-    .flip-card-back-face .flip-card-desc {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #666;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      text-align: center;
-      padding: 0 12px;
-    }
-
-    /* ── Block 3: Shipments Counter ── */
-    .block-counter {
-      background: #ed1b36;
-      flex-direction: column;
-      gap: 32px;
-    }
-
-    .counter-title {
-      font-size: 1.6rem;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.85);
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      text-align: center;
-      line-height: 1.4;
-    }
-
-    .flip-clock {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .flip-digit-wrapper {
-      position: relative;
-      width: 90px;
-      height: 130px;
-      perspective: 300px;
-    }
-
-    .flip-digit-top,
-    .flip-digit-bottom {
-      position: absolute;
-      left: 0;
-      width: 100%;
-      height: 50%;
-      overflow: hidden;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid #ddd;
-    }
-
-    .flip-digit-top {
-      top: 0;
-      border-radius: 10px 10px 0 0;
-      border-bottom: 1px solid #ccc;
-      align-items: flex-end;
-    }
-
-    .flip-digit-top span {
-      transform: translateY(50%);
-    }
-
-    .flip-digit-bottom {
-      bottom: 0;
-      border-radius: 0 0 10px 10px;
-      border-top: none;
-      align-items: flex-start;
-    }
-
-    .flip-digit-bottom span {
-      transform: translateY(-50%);
-    }
-
-    .flip-digit-top span,
-    .flip-digit-bottom span {
-      font-size: 4.5rem;
-      font-weight: 800;
-      color: #111111;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-      user-select: none;
-    }
-
-    .flip-card {
-      position: absolute;
-      left: 0;
-      width: 100%;
-      height: 50%;
-      overflow: hidden;
-      transform-origin: bottom center;
-      backface-visibility: hidden;
-      z-index: 2;
-    }
-
-    .flip-card-front {
-      top: 0;
-      background: #ffffff;
-      border-radius: 10px 10px 0 0;
-      border: 1px solid #ddd;
-      border-bottom: 1px solid #ccc;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .flip-card-front span {
-      font-size: 4.5rem;
-      font-weight: 800;
-      color: #111111;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-      transform: translateY(50%);
-    }
-
-    .flip-card-back {
-      top: 0;
-      background: #ffffff;
-      border-radius: 10px 10px 0 0;
-      border: 1px solid #ddd;
-      border-bottom: 1px solid #ccc;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      transform: rotateX(180deg);
-    }
-
-    .flip-card-back span {
-      font-size: 4.5rem;
-      font-weight: 800;
-      color: #111111;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-      transform: translateY(50%) scaleY(-1);
-    }
-
-    /* ── Block 4: Busiest Time ── */
-    .block-busiest {
-      background: #91abbb;
-      flex-direction: column;
-      padding: 60px;
-      align-items: stretch;
-      justify-content: space-between;
-    }
-
-    .strava-card {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      width: 100%;
-      justify-content: space-between;
-    }
-
-    .strava-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-    }
-
-    .strava-label {
-      font-size: 1.4rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: rgba(255,255,255,0.7);
-      line-height: 1.3;
-    }
-
-    .strava-unit {
-      font-size: 1.4rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: rgba(255,255,255,0.6);
-    }
-
-    .strava-number {
-      font-size: 8rem;
-      font-weight: 900;
-      color: #fff;
-      line-height: 0.85;
-      letter-spacing: -0.04em;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .strava-colon {
-      font-size: 6.5rem;
-      font-weight: 900;
-      color: rgba(255,255,255,0.6);
-      margin: 0 -4px;
-      line-height: 0.85;
-    }
-
-    .strava-bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 0;
-      height: 100px;
-      padding: 0;
-    }
-
-    .strava-bar-col {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      height: 100%;
-      justify-content: flex-end;
-    }
-
-    .strava-bar {
-      width: 60%;
-      border-radius: 4px 4px 0 0;
-      background: rgba(255,255,255,0.35);
-      min-height: 2px;
-      transition: height 1s ease-out, background 0.3s ease;
-    }
-
-    .strava-bar.peak {
-      background: #fff;
-    }
-
-    .strava-bar-label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: rgba(255,255,255,0.5);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
+    /* ── Block 5: Shipment Conveyor ── */
+    .block-ship2 { background: #91abbb; flex-direction: column; padding: 0; }
+    .ship2-top { width: 100%; height: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .ship2-h1 { font-size: 1.6rem; font-weight: 600; color: #fff; text-transform: uppercase; letter-spacing: 0.12em; text-align: center; line-height: 1.4; }
+    .ship2-h2 { font-size: 5rem; font-weight: 900; color: #fff; letter-spacing: -0.02em; perspective: 600px; }
+    .ship2-h2 span { display: inline-block; opacity: 0; transform: rotateX(90deg); transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2,0.8,0.3,1); }
+    .ship2-bottom { width: 100%; height: 50%; position: relative; overflow: hidden; }
+    .ship2-bottom canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- ═══ Left Navigation ═══ -->
-    <nav class="nav-panel">
-      <button class="nav-btn active" data-block="0">KMs</button>
-      <button class="nav-btn" data-block="1">Hubs</button>
-      <button class="nav-btn" data-block="2">Ship</button>
-      <button class="nav-btn" data-block="3">Busy</button>
-    </nav>
-
-    <!-- ═══ Full-screen Blocks ═══ -->
-    <div class="blocks-container">
-
-      <!-- Block 1: Total KMs Travelled -->
-      <div class="block block-km active" id="block-0">
-        <canvas class="rider-canvas" id="riderCanvas"></canvas>
-        <div class="km-text-overlay">
-          <div class="km-text-label">Total KMs travelled today</div>
-        </div>
-        <div class="km-number-overlay" id="kmNumber">
-          <span class="km-text-number">10,768,098</span>
-          <span class="km-text-unit">Kms</span>
-        </div>
-      </div>
-
-      <!-- Block 2: Hub Cards -->
-      <div class="block block-hubs" id="block-1">
-        <div class="flip-cards-grid" id="flipCardsGrid"></div>
-      </div>
-
-      <!-- Block 3: Shipments Counter -->
-      <div class="block block-counter" id="block-2">
-        <div class="counter-title">Shipments currently<br>out for delivery</div>
-        <div class="flip-clock" id="flip-clock"></div>
-      </div>
-
-      <!-- Block 4: Busiest Time -->
-      <div class="block block-busiest" id="block-3">
-        <div class="strava-card">
-          <div class="strava-top">
-            <div class="strava-label">Busiest time<br>of the day</div>
-            <div style="display:flex;align-items:baseline;gap:8px;">
-              <span class="strava-number">09</span>
-              <span class="strava-colon">:</span>
-              <span class="strava-number">23</span>
-              <span class="strava-unit">PM</span>
-            </div>
-          </div>
-          <div class="strava-bars" id="strava-bars"></div>
-        </div>
-      </div>
-
+<div class="app">
+  <nav class="nav-bar">
+    <button class="nav-pill active" data-block="0">Glance</button>
+    <button class="nav-pill" data-block="1">Live Network</button>
+    <button class="nav-pill" data-block="2">Real Time Counters</button>
+    <button class="nav-pill" data-block="3">Trend Panel</button>
+    <button class="nav-pill" data-block="4">Story Telling Engine</button>
+    <button class="nav-pill" data-block="5">Real-Time Counters 2</button>
+    <button class="nav-pill" data-block="6">KMs</button>
+  </nav>
+  <div class="blocks-container">
+    <div class="block block-km" id="block-0">
+      <div class="km-top"><div class="km-h1">Total KMs travelled today</div><div class="km-h2">10,768,098 Kms</div></div>
+      <div class="km-bottom"><canvas id="riderCanvas"></canvas></div>
     </div>
+    <div class="block block-story opt-a" id="block-1">
+      <div class="story-header">Hub Share of Today's Volume</div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+    <div class="block block-counter" id="block-2">
+      <div class="counter-title">Time between<br>new shipments</div>
+      <div class="flip-clock" id="flipClock"></div>
+    </div>
+    <div class="block block-busy" id="block-3">
+      <div class="busy-header">
+        <div class="busy-label">Busiest time<br>of the day</div>
+        <div class="busy-time"><span class="busy-num">09</span><span class="busy-colon">:</span><span class="busy-num">23</span><span class="busy-unit">PM</span></div>
+      </div>
+      <div class="busy-graph" id="busyGraph"></div>
+    </div>
+    <div class="block block-map active" id="block-4">
+      <canvas id="glanceCanvas"></canvas>
+    </div>
+    <div class="block block-map" id="block-5">
+      <canvas id="mapCanvas"></canvas>
+      <div class="map-left" id="mapLeft">
+        <div class="map-h1" id="mapH1">Highest rider activity area in the last 10 minutes</div>
+        <div class="map-loc" id="mapLoc">HRBR LAYOUT, BANGALORE</div>
+        <div class="map-pin" id="mapPin">PINCODE — 560043</div>
+      </div>
+    </div>
+    <div class="block block-ship2" id="block-6">
+      <div class="ship2-top"><div class="ship2-h1">Shipments currently out for delivery</div><div class="ship2-h2" id="ship2Num"></div></div>
+      <div class="ship2-bottom"><canvas id="conveyorCanvas"></canvas></div>
+    </div>
+
   </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const btns = document.querySelectorAll('.nav-pill');
+  const blocks = document.querySelectorAll('.block');
+  // Map button index to DOM block position
+  var blockMap = [4, 5, 2, 3, 1, 6, 0]; // Glance=4, Map=5, Ship=2, Busy=3, HubA=1, Ship2=6, KMs=0
+  function show(idx) {
+    var domIdx = blockMap[idx];
+    blocks.forEach((b,i) => b.classList.toggle('active', i===domIdx));
+    btns.forEach((b,i) => b.classList.toggle('active', i===idx));
+    if (idx===0) initGlance();
+    if (idx===1) initGlobe();
+    if (idx===2) initFlipClock();
+    if (idx===3) initBars();
+    if (idx===4) initCards('cardsGrid');
+    if (idx===5) { initConveyor(); initShip2Flip(); }
+    if (idx===6) initRider();
+  }
+  btns.forEach(b => b.addEventListener('click', () => show(parseInt(b.dataset.block))));
+  initGlance();
+});
 
-  <script>
+// ═══ RIDER ═══
+function initRider() {
+  const c = document.getElementById('riderCanvas'); if (!c) return;
+  const p = c.parentElement; const W = p.clientWidth; const H = p.clientHeight;
+  c.width=W*2; c.height=H*2; c.style.width=W+'px'; c.style.height=H+'px';
+  const ctx=c.getContext('2d'); ctx.setTransform(2,0,0,2,0,0);
+  const roadY=H*0.7, roadH=50; let offset=0, wheelA=0, t=0;
+  const bldgs=[]; for(let i=0;i<5;i++) bldgs.push({x:i*350+Math.random()*100,w:40+Math.random()*60,h:60+Math.random()*100});
+  function frame(){
+    t++; offset+=5; wheelA+=0.2;
+    ctx.fillStyle='#2a2a2a'; ctx.fillRect(0,0,W,H);
+    // buildings
+    bldgs.forEach(b=>{b.x-=1.5; if(b.x<-b.w)b.x=W+50+Math.random()*200; ctx.fillStyle='rgba(255,255,255,0.04)'; ctx.fillRect(b.x,roadY-b.h,b.w,b.h);});
+    // road
+    ctx.fillStyle='#222'; ctx.fillRect(0,roadY,W,roadH);
+    ctx.setLineDash([50,35]); ctx.lineDashOffset=-offset;
+    ctx.beginPath(); ctx.moveTo(0,roadY+roadH/2); ctx.lineTo(W,roadY+roadH/2);
+    ctx.strokeStyle='#555'; ctx.lineWidth=3; ctx.stroke(); ctx.setLineDash([]);
+    // scooter
+    const rx=W*0.38, ry=roadY-5, bob=Math.sin(t*0.12)*1.5;
+    ctx.save(); ctx.translate(rx,ry+bob); ctx.scale(1.3,1.3);
+    // wheels
+    [-28,32].forEach(wx=>{ctx.save();ctx.translate(wx,26);ctx.rotate(wheelA);ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);ctx.fillStyle='#222';ctx.fill();ctx.strokeStyle='#555';ctx.lineWidth=4;ctx.stroke();ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fillStyle='#444';ctx.fill();ctx.restore();});
+    // body
+    ctx.beginPath();ctx.moveTo(-20,10);ctx.quadraticCurveTo(-5,-5,15,-5);ctx.quadraticCurveTo(25,-5,30,5);ctx.lineTo(30,18);ctx.lineTo(-20,18);ctx.closePath();ctx.fillStyle='#d42b2b';ctx.fill();
+    ctx.beginPath();ctx.ellipse(0,5,22,5,0,0,Math.PI*2);ctx.fillStyle='#222';ctx.fill();
+    ctx.beginPath();ctx.moveTo(25,-5);ctx.lineTo(28,-30);ctx.strokeStyle='#444';ctx.lineWidth=4;ctx.lineCap='round';ctx.stroke();
+    ctx.beginPath();ctx.moveTo(22,-30);ctx.lineTo(34,-30);ctx.strokeStyle='#444';ctx.lineWidth=5;ctx.stroke();
+    ctx.beginPath();ctx.arc(35,8,5,0,Math.PI*2);ctx.fillStyle='#ffe066';ctx.fill();
+    // rider
+    ctx.beginPath();ctx.moveTo(2,-2);ctx.lineTo(0,-28);ctx.strokeStyle='#d42b2b';ctx.lineWidth=10;ctx.lineCap='round';ctx.stroke();
+    ctx.beginPath();ctx.moveTo(3,-20);ctx.quadraticCurveTo(18,-22,27,-28);ctx.strokeStyle='#d42b2b';ctx.lineWidth=5;ctx.stroke();
+    ctx.beginPath();ctx.arc(27,-28,3,0,Math.PI*2);ctx.fillStyle='#f5c5a3';ctx.fill();
+    ctx.beginPath();ctx.arc(0,-36,11,0,Math.PI*2);ctx.fillStyle='#d42b2b';ctx.fill();ctx.strokeStyle='#8b1a1a';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(4,-34,7,4,0.1,-0.5,1.2);ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fill();
+    // box
+    ctx.fillStyle='#8b1a1a';ctx.fillRect(-38,-20,22,22);ctx.strokeStyle='#5a1010';ctx.lineWidth=1.5;ctx.strokeRect(-38,-20,22,22);
+    ctx.fillStyle='#fff';ctx.font='bold 14px Inter';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('D',-27,-9);
+    ctx.restore();
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
 
-    document.addEventListener('DOMContentLoaded', () => {
-      // ── Navigation ──
-      const navBtns = document.querySelectorAll('.nav-btn');
-      const blocks = document.querySelectorAll('.block');
-      let activeBlock = 0;
+// ═══ CARDS ═══
+function initCards(gridId) {
+  const grid = document.getElementById(gridId); if (!grid) return;
+  if (grid.children.length > 0) return; // already initialized
+  const data = [
+    {name:'Hoskote',pct:'21%',suit:'♠',color:'#111'},
+    {name:'Goa Hub',pct:'18%',suit:'♥',color:'#ed1b36'},
+    {name:'Tarau GGN',pct:'15%',suit:'♣',color:'#ed1b36'},
+    {name:'Jaipur GW',pct:'12%',suit:'♦',color:'#111'},
+  ];
+  data.forEach((d,i) => {
+    const wrap = document.createElement('div'); wrap.className='card-wrap';
+    const inner = document.createElement('div'); inner.className='card-inner';
+    // Front = red back with name
+    const front = document.createElement('div'); front.className='card-face card-front';
+    front.innerHTML=`<div class="card-inset"></div><div class="suit-tl">${d.suit}</div><div class="suit-br">${d.suit}</div><div class="card-name">${d.name}</div>`;
+    // Back = white with %
+    const back = document.createElement('div'); back.className='card-face card-back';
+    back.innerHTML=`<div class="card-inset-b" style="border-color:${d.color}"></div><div class="suit-tl-b" style="color:${d.color}">${d.suit}</div><div class="suit-br-b" style="color:${d.color}">${d.suit}</div><div class="card-pct" style="color:${d.color}">${d.pct}</div><div class="card-desc">of total volume</div>`;
+    inner.appendChild(front); inner.appendChild(back);
+    wrap.appendChild(inner); grid.appendChild(wrap);
+    const delay = 1500 + i*600;
+    setTimeout(()=>wrap.classList.add('flipped'), delay);
+    function cycle(){ setTimeout(()=>{wrap.classList.remove('flipped'); setTimeout(()=>{wrap.classList.add('flipped');cycle();},3000);},4000); }
+    setTimeout(cycle, delay+800);
+  });
+}
 
-      function showBlock(idx) {
-        blocks.forEach((b, i) => {
-          b.classList.toggle('active', i === idx);
-        });
-        navBtns.forEach((btn, i) => {
-          btn.classList.toggle('active', i === idx);
-        });
-        activeBlock = idx;
-
-        // Re-init animations when switching to a block
-        if (idx === 0) initRiderAnimation();
-        if (idx === 2) initFlipClock(4827);
-        if (idx === 3) initStravaBars();
-      }
-
-      navBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          showBlock(parseInt(btn.dataset.block));
-        });
-      });
-
-      // Init all on load
-      initRiderAnimation();
-      initFlipCards();
-      initFlipClock(4827);
-      initStravaBars();
+// ═══ FLIP CLOCK ═══
+function initFlipClock() {
+  const box = document.getElementById('flipClock'); if (!box) return; box.innerHTML='';
+  const groups = [{digits:'00',label:'min'},{digits:'26',label:'sec'}];
+  groups.forEach((grp,gi) => {
+    if(gi>0){const sep=document.createElement('span');sep.textContent=':';sep.style.cssText='font-size:4rem;font-weight:800;color:rgba(255,255,255,0.5);margin:0 6px;';box.appendChild(sep);}
+    const digs=grp.digits.split('');
+    digs.forEach((fd,i) => {
+      const w = document.createElement('div'); w.className='fdigit';
+      const top = document.createElement('div'); top.className='fdigit-top'; const ts = document.createElement('span'); ts.textContent='0'; top.appendChild(ts);
+      const bot = document.createElement('div'); bot.className='fdigit-bot'; const bs = document.createElement('span'); bs.textContent='0'; bot.appendChild(bs);
+      w.appendChild(top); w.appendChild(bot); box.appendChild(w);
+      const final=parseInt(fd), total=8+(gi*2+i)*3+final, dur=120;
+      const reverseIdx=3-(gi*2+i);
+      const startDelay=300+reverseIdx*400;
+      let count=0,cur=0;
+      setTimeout(()=>{
+        function flip(){
+          if(count>=total)return; count++;
+          const next = count===total ? final : Math.floor(Math.random()*10);
+          const fc = document.createElement('div'); fc.className='fcard';
+          const sp = document.createElement('span'); sp.textContent=cur; fc.appendChild(sp);
+          fc.style.transform='rotateX(0deg)'; fc.style.transition=`transform ${dur}ms ease-in`;
+          w.appendChild(fc);
+          bs.textContent=next;
+          requestAnimationFrame(()=>requestAnimationFrame(()=>{fc.style.transform='rotateX(-90deg)';}));
+          setTimeout(()=>{ts.textContent=next;cur=next;if(fc.parentNode)fc.parentNode.removeChild(fc);const slow=count>total-3?2:1;setTimeout(flip,dur*slow);},dur);
+        }
+        flip();
+      }, startDelay);
     });
+  });
+  // Add "seconds" label below
+  const existingLbl = box.parentElement.querySelector('.seconds-lbl');
+  if (!existingLbl) {
+    const lbl=document.createElement('div');lbl.className='seconds-lbl';lbl.textContent='seconds';lbl.style.cssText='color:rgba(255,255,255,0.85);font-size:1.6rem;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;margin-top:16px;text-align:center;width:100%;';
+    box.parentElement.appendChild(lbl);
+  }
+}
 
-    // ── Strava-style bar chart ──
-    function initStravaBars() {
-      const container = document.getElementById('strava-bars');
-      if (!container) return;
-      container.innerHTML = '';
+// ═══ BARS ═══
+function initBars() {
+  var box = document.getElementById('busyGraph'); if (!box) return; box.innerHTML='';
+  var vals = [8,5,3,2,2,4,12,25,40,52,58,55,48,42,45,50,58,65,72,80,92,100,85,45];
+  var maxVal = 100;
 
-      const hours = ['6PM','7PM','8PM','9PM','9:23','10PM','11PM'];
-      const values = [18, 35, 62, 88, 100, 72, 30];
-      const peakIdx = 4;
+  for (var i = 0; i < 24; i++) {
+    var wrap = document.createElement('div'); wrap.className = 'busy-bar-wrap';
+    var track = document.createElement('div'); track.className = 'busy-bar-track';
+    var fill = document.createElement('div'); fill.className = 'busy-bar-fill';
+    fill.style.height = '0%';
 
-      hours.forEach((label, i) => {
-        const col = document.createElement('div');
-        col.className = 'strava-bar-col';
+    // Color: busiest = darkest red, rest = lighter
+    var intensity = vals[i] / maxVal;
+    var r = Math.round(237 - (237 - 250) * (1 - intensity));
+    var g = Math.round(27 * (1 - intensity) + 180 * (1 - intensity));
+    var b = Math.round(54 * (1 - intensity) + 190 * (1 - intensity));
+    // Simpler: darkest red for peak, lighter/pinkish for low
+    var alpha = 0.25 + intensity * 0.75;
+    fill.style.background = 'rgba(237, 27, 54, ' + alpha + ')';
+    fill.style.transitionDelay = (i * 0.05) + 's';
+    track.appendChild(fill);
 
-        const bar = document.createElement('div');
-        bar.className = 'strava-bar' + (i === peakIdx ? ' peak' : '');
-        bar.style.height = '0px';
+    // Label: 12-hour format with hour on top, am/pm below
+    var hour12 = i % 12 === 0 ? 12 : i % 12;
+    var ampm = i < 12 ? 'am' : 'pm';
+    var lbl = document.createElement('div'); lbl.className = 'busy-bar-lbl';
+    lbl.innerHTML = hour12 + '<br>' + ampm;
 
-        const lbl = document.createElement('div');
-        lbl.className = 'strava-bar-label';
-        lbl.textContent = label;
+    wrap.appendChild(track);
+    wrap.appendChild(lbl);
+    box.appendChild(wrap);
 
-        col.appendChild(bar);
-        col.appendChild(lbl);
-        container.appendChild(col);
+    (function(f, v) {
+      setTimeout(function() { f.style.height = v + '%'; }, 100 + i * 50);
+    })(fill, vals[i]);
+  }
+}
 
-        setTimeout(() => {
-          bar.style.height = (values[i] / 100 * 80) + 'px';
-        }, 300 + i * 120);
-      });
+// ═══ GLANCE TITLE ═══
+function initGlance() {
+  var c = document.getElementById('glanceCanvas');
+  if (!c) return;
+  var W = window.innerWidth;
+  var H = window.innerHeight;
+  c.width = W * 2; c.height = H * 2;
+  c.style.width = W + 'px'; c.style.height = H + 'px';
+  var ctx = c.getContext('2d');
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+
+  var lines = ['India at a Glance', 'with Delhivery'];
+  var fullText = lines[0] + '\n' + lines[1];
+  var charIndex = 0;
+  var frame = 0;
+  var typingSpeed = 5;
+  var done = false;
+  var fontSize = Math.round(W * 0.06);
+  var lineHeight = fontSize * 1.15;
+
+  var slideStarted = false;
+  var slideFrame = 0;
+  var slideDuration = 40;
+
+  function animate() {
+    frame++;
+
+    if (!done && frame % typingSpeed === 0) {
+      charIndex++;
+      if (charIndex >= fullText.length) done = true;
     }
 
-    // ── Rider with stripes animation ──
-    function initRiderAnimation() {
-      const canvas = document.getElementById('riderCanvas');
-      const kmNumber = document.getElementById('kmNumber');
-      if (!canvas) return;
+    // After typing done, wait 2 seconds then start slide
+    if (done && !slideStarted && frame > charIndex * typingSpeed + 300) {
+      slideStarted = true;
+      slideFrame = 0;
+    }
 
-      const parent = canvas.parentElement;
-      canvas.width = parent.clientWidth * 2;
-      canvas.height = parent.clientHeight * 2;
-      canvas.style.width = parent.clientWidth + 'px';
-      canvas.style.height = parent.clientHeight + 'px';
-      const ctx = canvas.getContext('2d');
-      ctx.scale(2, 2);
+    if (slideStarted) {
+      slideFrame++;
+      var progress = Math.min(slideFrame / slideDuration, 1);
+      var ease = progress * progress;
+      var offsetX = -W * ease;
 
-      const W = parent.clientWidth;
-      const H = parent.clientHeight;
-      const cx = W / 2;
-      const cy = H / 2;
+      drawBg();
+      ctx.save();
+      ctx.translate(offsetX, 0);
+    } else {
+      drawBg();
+    }
 
-      const stripeColors = [
-        { fill: '#c41030', border: '#1a1a1a' },
-        { fill: '#1a1a1a', border: '#333333' },
-        { fill: '#ffffff', border: '#1a1a1a' },
+    function drawBg() {
+      // Cream background
+      ctx.fillStyle = '#f8f3ec';
+      ctx.fillRect(0, 0, W, H);
+
+      // Denser grid lines
+      ctx.strokeStyle = 'rgba(80,60,50,0.15)';
+      ctx.lineWidth = 1;
+      var gridSize = 40;
+      for (var gx = 0; gx < W; gx += gridSize) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+      }
+      for (var gy = 0; gy < H; gy += gridSize) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+      }
+
+      // Fill random squares with red/black/dark red tones
+      var fills = [
+        {x:0,y:0,c:'#8b0020'},{x:1,y:0,c:'#1a1a1a'},{x:W/gridSize-2,y:0,c:'#ed1b36'},
+        {x:W/gridSize-1,y:0,c:'#8b0020'},{x:0,y:1,c:'#c41030'},
+        {x:W/gridSize-1,y:1,c:'#1a1a1a'},{x:2,y:H/gridSize-2,c:'#ed1b36'},
+        {x:0,y:H/gridSize-1,c:'#1a1a1a'},{x:0,y:H/gridSize-2,c:'#8b0020'},
+        {x:1,y:H/gridSize-1,c:'#c41030'},{x:W/gridSize-2,y:H/gridSize-1,c:'#8b0020'},
+        {x:W/gridSize-1,y:H/gridSize-1,c:'#1a1a1a'},{x:W/gridSize-1,y:H/gridSize-2,c:'#ed1b36'},
+        {x:W/gridSize-2,y:H/gridSize-2,c:'#c41030'},{x:3,y:0,c:'#1a1a1a'},
+        {x:4,y:1,c:'#8b0020'},{x:W/gridSize-4,y:H/gridSize-1,c:'#ed1b36'},
+        {x:0,y:3,c:'#c41030'},{x:W/gridSize-1,y:4,c:'#8b0020'},
+        {x:1,y:H/gridSize-3,c:'#1a1a1a'},{x:W/gridSize-2,y:2,c:'#c41030'},
       ];
-
-      const stripeWidth = 16;
-      const stripeGap = 3;
-
-      function buildSpiralPath() {
-        const pts = [];
-        const totalLoops = 6;
-        const stepsPerLoop = 80;
-        const totalSteps = totalLoops * stepsPerLoop;
-        const radiusY = H * 0.35;
-        const startX = -60;
-        const endX = W + 60;
-
-        for (let i = 0; i <= totalSteps; i++) {
-          const t = i / totalSteps;
-          const x = startX + (endX - startX) * t;
-          const angle = (i / stepsPerLoop) * Math.PI * 2;
-          const y = cy + Math.sin(angle) * radiusY;
-          pts.push({ x, y });
-        }
-
-        const lastPt = pts[pts.length - 1];
-        for (let i = 1; i <= 30; i++) {
-          const t = i / 30;
-          pts.push({ x: lastPt.x + 100 * t, y: lastPt.y });
-        }
-        return pts;
-      }
-
-      const spiralPath = buildSpiralPath();
-      let currentStep = 0;
-      const speed = 2;
-      let phase = 'riding';
-      let dissolveAlpha = 1;
-      const trail = [];
-
-      function drawRider(x, y, angle) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
-        ctx.scale(0.7, 0.7);
-
-        ctx.beginPath(); ctx.arc(-18, 12, 8, 0, Math.PI * 2);
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.beginPath(); ctx.arc(-18, 12, 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff'; ctx.fill();
-        ctx.beginPath(); ctx.arc(18, 12, 8, 0, Math.PI * 2);
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.beginPath(); ctx.arc(18, 12, 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff'; ctx.fill();
-        ctx.beginPath(); ctx.moveTo(-18, 5); ctx.lineTo(-6, -8); ctx.lineTo(12, -8); ctx.lineTo(18, 5);
-        ctx.strokeStyle = '#c41030'; ctx.lineWidth = 3; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(12, -8); ctx.lineTo(14, -18);
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(10, -18); ctx.lineTo(18, -18);
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, -22, 6, 0, Math.PI * 2);
-        ctx.fillStyle = '#c41030'; ctx.fill();
-        ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(0, -4);
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, -12); ctx.quadraticCurveTo(8, -12, 13, -16);
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = '#c41030'; ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(-14, -20, 10, 10, 2); ctx.fill(); ctx.stroke();
-
-        ctx.restore();
-      }
-
-      function drawStripeTrail(points, alpha) {
-        if (points.length < 2) return;
-        ctx.globalAlpha = alpha;
-        for (let s = 0; s < stripeColors.length; s++) {
-          const offset = (s - 1) * (stripeWidth + stripeGap);
-          ctx.beginPath();
-          for (let i = 0; i < points.length; i++) {
-            const p = points[i];
-            let nx = 0, ny = -1;
-            if (i < points.length - 1) {
-              const dx = points[i+1].x - p.x, dy = points[i+1].y - p.y;
-              const len = Math.sqrt(dx*dx+dy*dy)||1; nx = -dy/len; ny = dx/len;
-            } else if (i > 0) {
-              const dx = p.x - points[i-1].x, dy = p.y - points[i-1].y;
-              const len = Math.sqrt(dx*dx+dy*dy)||1; nx = -dy/len; ny = dx/len;
-            }
-            const ox = p.x+nx*offset, oy = p.y+ny*offset;
-            if (i===0) ctx.moveTo(ox,oy); else ctx.lineTo(ox,oy);
-          }
-          ctx.strokeStyle = stripeColors[s].border;
-          ctx.lineWidth = stripeWidth+2; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke();
-          ctx.beginPath();
-          for (let i = 0; i < points.length; i++) {
-            const p = points[i];
-            let nx = 0, ny = -1;
-            if (i < points.length - 1) {
-              const dx = points[i+1].x - p.x, dy = points[i+1].y - p.y;
-              const len = Math.sqrt(dx*dx+dy*dy)||1; nx = -dy/len; ny = dx/len;
-            } else if (i > 0) {
-              const dx = p.x - points[i-1].x, dy = p.y - points[i-1].y;
-              const len = Math.sqrt(dx*dx+dy*dy)||1; nx = -dy/len; ny = dx/len;
-            }
-            const ox = p.x+nx*offset, oy = p.y+ny*offset;
-            if (i===0) ctx.moveTo(ox,oy); else ctx.lineTo(ox,oy);
-          }
-          ctx.strokeStyle = stripeColors[s].fill;
-          ctx.lineWidth = stripeWidth; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-      }
-
-      function frame() {
-        ctx.clearRect(0, 0, W, H);
-        if (phase === 'riding') {
-          for (let i = 0; i < speed && currentStep < spiralPath.length; i++) {
-            trail.push(spiralPath[currentStep]); currentStep++;
-          }
-          drawStripeTrail(trail, 1);
-          if (trail.length >= 2) {
-            const last = trail[trail.length-1], prev = trail[trail.length-2];
-            drawRider(last.x, last.y, Math.atan2(last.y-prev.y, last.x-prev.x));
-          }
-          if (currentStep >= spiralPath.length) phase = 'dissolving';
-          requestAnimationFrame(frame);
-        } else if (phase === 'dissolving') {
-          dissolveAlpha -= 0.015;
-          if (dissolveAlpha <= 0) {
-            ctx.clearRect(0, 0, W, H);
-            setTimeout(() => { if (kmNumber) kmNumber.classList.add('visible'); }, 200);
-            return;
-          }
-          drawStripeTrail(trail, dissolveAlpha);
-          requestAnimationFrame(frame);
-        }
-      }
-
-      setTimeout(() => requestAnimationFrame(frame), 500);
-    }
-
-    // ── Flip cards interaction ──
-    function initFlipCards() {
-      const grid = document.getElementById('flipCardsGrid');
-      if (!grid) return;
-
-      const cards = [
-        { label: 'Hoskote', color: '#F5522F', stat: '21%', desc: 'of total volume today' },
-        { label: 'Goa Hub', color: '#EA0130', stat: '18%', desc: 'of total volume today' },
-        { label: 'Tarau GGN', color: '#800039', stat: '15%', desc: 'of total volume today' },
-        { label: 'Jaipur GW', color: '#BC0428', stat: '12%', desc: 'of total volume today' },
-      ];
-
-      cards.forEach((card, idx) => {
-        const container = document.createElement('div');
-        container.className = 'flip-card-container';
-        const inner = document.createElement('div');
-        inner.className = 'flip-card-inner';
-
-        const front = document.createElement('div');
-        front.className = 'flip-card-face flip-card-front-face';
-        front.style.background = card.color;
-        const frontLabel = document.createElement('div');
-        frontLabel.className = 'flip-card-label';
-        frontLabel.textContent = card.label;
-        front.appendChild(frontLabel);
-
-        const back = document.createElement('div');
-        back.className = 'flip-card-face flip-card-back-face';
-        const backStat = document.createElement('div');
-        backStat.className = 'flip-card-stat';
-        backStat.style.color = card.color;
-        backStat.textContent = card.stat;
-        const backDesc = document.createElement('div');
-        backDesc.className = 'flip-card-desc';
-        backDesc.textContent = card.desc;
-        back.appendChild(backStat);
-        back.appendChild(backDesc);
-
-        inner.appendChild(front);
-        inner.appendChild(back);
-        container.appendChild(inner);
-        grid.appendChild(container);
-
-        const flipDelay = 1000 + idx * 600;
-        setTimeout(() => { container.classList.add('flipped'); }, flipDelay);
-
-        function cycleFlip() {
-          setTimeout(() => {
-            container.classList.remove('flipped');
-            setTimeout(() => { container.classList.add('flipped'); cycleFlip(); }, 3000);
-          }, 4000);
-        }
-        setTimeout(cycleFlip, flipDelay + 700);
-      });
-    }
-
-    // ── Flip clock logic ──
-    function initFlipClock(targetNumber) {
-      const container = document.getElementById('flip-clock');
-      if (!container) return;
-      container.innerHTML = '';
-
-      const digits = String(targetNumber).split('');
-      const digitEls = [];
-
-      digits.forEach((finalDigit, i) => {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'flip-digit-wrapper';
-
-        const top = document.createElement('div');
-        top.className = 'flip-digit-top';
-        const topSpan = document.createElement('span');
-        topSpan.textContent = '0';
-        top.appendChild(topSpan);
-
-        const bottom = document.createElement('div');
-        bottom.className = 'flip-digit-bottom';
-        const bottomSpan = document.createElement('span');
-        bottomSpan.textContent = '0';
-        bottom.appendChild(bottomSpan);
-
-        wrapper.appendChild(top);
-        wrapper.appendChild(bottom);
-        container.appendChild(wrapper);
-
-        digitEls.push({ wrapper, topSpan, bottomSpan, currentDigit: 0, finalDigit: parseInt(finalDigit) });
+      fills.forEach(function(f) {
+        ctx.fillStyle = f.c;
+        ctx.fillRect(Math.floor(f.x)*gridSize, Math.floor(f.y)*gridSize, gridSize, gridSize);
       });
 
-      digitEls.forEach((el, idx) => {
-        const totalFlips = 8 + idx * 3 + el.finalDigit;
-        const flipDuration = 120;
-        const reverseIdx = digitEls.length - 1 - idx;
-        const startDelay = 300 + reverseIdx * 400;
-        let flipCount = 0;
+      // Center black card
+      var cardW = W * 0.65, cardH = H * 0.6;
+      var cardX = (W - cardW) / 2, cardY = (H - cardH) / 2;
 
-        setTimeout(() => {
-          function doFlip() {
-            if (flipCount >= totalFlips) return;
-            flipCount++;
-            const isLast = flipCount === totalFlips;
-            const nextDigit = isLast ? el.finalDigit : Math.floor(Math.random() * 10);
+      ctx.shadowColor = 'rgba(0,0,0,0.3)';
+      ctx.shadowBlur = 20;
+      ctx.shadowOffsetX = 4;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = '#0a0a0a';
+      ctx.fillRect(cardX, cardY, cardW, cardH);
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
 
-            const flipCard = document.createElement('div');
-            flipCard.className = 'flip-card flip-card-front';
-            const flipSpan = document.createElement('span');
-            flipSpan.textContent = el.currentDigit;
-            flipCard.appendChild(flipSpan);
-            flipCard.style.transform = 'rotateX(0deg)';
-            flipCard.style.transition = `transform ${flipDuration}ms ease-in`;
-            flipCard.style.zIndex = '2';
-            el.wrapper.appendChild(flipCard);
+      // Subtle border
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cardX, cardY, cardW, cardH);
+    }
 
-            el.bottomSpan.textContent = nextDigit;
+    var displayText = fullText.substring(0, charIndex);
+    var displayLines = displayText.split('\n');
 
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => { flipCard.style.transform = 'rotateX(-90deg)'; });
-            });
+    ctx.font = '300 ' + fontSize + 'px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
 
-            setTimeout(() => {
-              el.topSpan.textContent = nextDigit;
-              el.currentDigit = nextDigit;
-              if (flipCard.parentNode) flipCard.parentNode.removeChild(flipCard);
-              const slowdown = flipCount > totalFlips - 3 ? 2 : 1;
-              setTimeout(doFlip, flipDuration * slowdown);
-            }, flipDuration);
-          }
-          doFlip();
-        }, startDelay);
+    var startY = H / 2 - (lines.length - 1) * lineHeight / 2;
+
+    // Draw all typed text in white
+    for (var i = 0; i < displayLines.length; i++) {
+      var lineText = displayLines[i];
+      if (lineText.length === 0) continue;
+      var y = startY + i * lineHeight;
+      ctx.fillStyle = '#fff';
+      ctx.fillText(lineText, W / 2, y);
+    }
+
+    // Red gradient glow behind cursor position (last few chars)
+    var lastLineIdx = displayLines.length - 1;
+    var lastLine = displayLines[lastLineIdx] || '';
+    if (lastLine.length > 0) {
+      var y = startY + lastLineIdx * lineHeight;
+      var lastLineW = ctx.measureText(lastLine).width;
+      var cursorX = W/2 + lastLineW/2;
+
+      // Draw red gradient on the last 3-4 characters near cursor
+      var glowChars = Math.min(4, lastLine.length);
+      var glowText = lastLine.substring(lastLine.length - glowChars);
+      var glowW = ctx.measureText(glowText).width;
+      var glowStartX = cursorX - glowW;
+
+      var grad = ctx.createLinearGradient(glowStartX, 0, cursorX, 0);
+      grad.addColorStop(0, 'rgba(237,27,54,0)');
+      grad.addColorStop(0.5, 'rgba(237,27,54,0.8)');
+      grad.addColorStop(1, 'rgba(237,27,54,1)');
+
+      // Redraw just those chars with gradient
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(glowStartX, y - fontSize*0.6, glowW, fontSize*1.2);
+      ctx.clip();
+      ctx.fillStyle = grad;
+      ctx.fillText(lastLine, W / 2, y);
+      ctx.restore();
+
+      // Thick red cursor
+      if (frame % 40 < 28) {
+        var cursorH = fontSize * 0.8;
+        ctx.fillStyle = '#ed1b36';
+        ctx.fillRect(cursorX + 4, y - cursorH/2, 4, cursorH);
+      }
+    }
+
+    if (slideStarted) {
+      ctx.restore();
+      if (slideFrame >= slideDuration) {
+        // Switch to Map tab
+        var btns = document.querySelectorAll('.nav-pill');
+        var blocks = document.querySelectorAll('.block');
+        blocks.forEach(function(b,i){b.classList.toggle('active',i===5);});
+        btns.forEach(function(b,i){b.classList.toggle('active',i===1);});
+        initGlobe();
+        return;
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
+}
+
+// ═══ GLOBE / MAP ═══
+function initGlobe() {
+  var c = document.getElementById('mapCanvas');
+  var h1 = document.getElementById('mapH1');
+  var loc = document.getElementById('mapLoc');
+  var pin = document.getElementById('mapPin');
+  if (!c) return;
+  h1.classList.remove('vis'); loc.classList.remove('vis'); pin.classList.remove('vis');
+
+  var W = window.innerWidth;
+  var H = window.innerHeight;
+  c.width = W * 2; c.height = H * 2;
+  c.style.width = W + 'px'; c.style.height = H + 'px';
+  var ctx = c.getContext('2d');
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+
+  // India outline (accurate)
+  var outline = [[8.08,77.55],[8.4,76.6],[8.8,76.3],[9.2,76.1],[9.6,76.0],[10,76.3],[10.5,76.0],[11,75.8],[11.5,75.5],[12,74.9],[12.5,74.8],[13,74.7],[13.5,74.7],[14,74.4],[14.5,74.3],[15,73.9],[15.5,73.8],[16,73.5],[16.5,73.3],[17,73.1],[17.5,73.0],[18,72.9],[18.5,72.8],[19,72.8],[19.5,72.9],[20,72.8],[20.5,72.6],[21,72.2],[21.5,71.8],[22,71.2],[22.3,70.8],[22.6,70.3],[22.8,69.8],[23.0,69.3],[23.2,68.8],[23.5,68.5],[23.8,68.6],[24.0,69.2],[24.3,70.0],[24.6,70.5],[25.0,70.8],[25.5,70.4],[26.0,70.0],[26.5,69.8],[27.0,70.0],[27.5,70.3],[28.0,70.7],[28.5,71.0],[29.0,71.5],[29.5,72.0],[30.0,72.5],[30.5,73.0],[31.0,74.0],[31.5,74.5],[32.0,75.0],[32.5,75.5],[33.0,76.0],[33.5,76.3],[34.0,76.6],[34.5,77.0],[35.0,77.5],[35.5,77.8],[35.8,78.0],[35.5,78.3],[35.0,78.5],[34.5,78.8],[34.0,79.0],[33.5,79.2],[33.0,79.3],[32.5,79.5],[32.0,79.7],[31.5,79.9],[31.0,80.2],[30.5,80.5],[30.0,81.0],[29.5,81.5],[29.0,82.0],[28.5,82.8],[28.0,83.3],[27.5,83.8],[27.0,84.3],[26.5,85.2],[26.0,86.0],[25.5,87.0],[25.0,87.8],[24.7,88.3],[24.4,88.6],[24.0,89.0],[23.7,88.8],[23.3,88.5],[23.0,88.3],[22.6,88.0],[22.3,87.8],[22.0,87.5],[21.6,87.2],[21.2,87.0],[20.8,86.7],[20.4,86.4],[20.0,86.2],[19.6,85.6],[19.2,85.0],[18.8,84.5],[18.4,84.0],[18.0,83.5],[17.6,83.0],[17.2,82.5],[16.8,82.0],[16.4,81.5],[16.0,81.0],[15.6,80.5],[15.2,80.2],[14.8,80.0],[14.4,80.1],[14.0,80.2],[13.6,80.3],[13.2,80.2],[12.8,80.0],[12.4,79.8],[12.0,79.8],[11.6,79.8],[11.2,79.7],[10.8,79.5],[10.4,79.3],[10.0,79.2],[9.6,79.0],[9.2,78.7],[8.8,78.3],[8.4,77.9],[8.08,77.55]];
+
+  function isIn(la,lo){var ins=false;for(var i=0,j=outline.length-1;i<outline.length;j=i++){var yi=outline[i][0],xi=outline[i][1],yj=outline[j][0],xj=outline[j][1];if(((yi>la)!==(yj>la))&&(lo<(xj-xi)*(la-yi)/(yj-yi)+xi))ins=!ins;}return ins;}
+
+  // Generate India dots
+  var indiaDots = [];
+  for (var la=7;la<=36;la+=0.35) for (var lo=68;lo<=90;lo+=0.35) if(isIn(la,lo)) indiaDots.push({la:la,lo:lo,ph:Math.random()*6.28});
+
+  // HRBR pincode dots
+  var redDots = [];
+  for (var i=0;i<30;i++) redDots.push({la:13.0+(Math.random()-0.5)*0.1,lo:77.6+(Math.random()-0.5)*0.1,ph:Math.random()*6.28});
+
+  var phase = 'india';
+  var frame = 0;
+  var globeCx = W*0.65, globeCy = H/2;
+
+  // Map projection params (will be animated during zoom)
+  var mapScale = 1;
+  var mapOffX = 0, mapOffY = 0;
+
+  function toScreen(la, lo, scale, ox, oy) {
+    var baseW = H*0.7, baseH = H*0.85;
+    var bx = W*0.55, by = (H-baseH)/2;
+    var x = bx + ((lo-68)/22)*baseW;
+    var y = by + ((36-la)/29)*baseH;
+    // Apply zoom
+    x = globeCx + (x - globeCx)*scale + ox;
+    y = globeCy + (y - globeCy)*scale + oy;
+    return {x:x, y:y};
+  }
+
+  function drawIndiaDots(alpha, scale, ox, oy, showRed) {
+    indiaDots.forEach(function(d) {
+      var p = toScreen(d.la, d.lo, scale, ox, oy);
+      if (p.x < -10 || p.x > W+10 || p.y < -10 || p.y > H+10) return;
+      var pulse = 0.3 + 0.7*(0.5+0.5*Math.sin(frame*0.035+d.ph));
+      var sz = 1.0 + 0.5*pulse;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, sz, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,'+(alpha*pulse*0.6)+')';
+      ctx.fill();
+      // Glow
+      if (pulse > 0.7) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, sz+2, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(255,255,255,'+(alpha*0.08)+')';
+        ctx.fill();
+      }
+    });
+    if (showRed) {
+      redDots.forEach(function(d) {
+        var p = toScreen(d.la, d.lo, scale, ox, oy);
+        if (p.x < -10 || p.x > W+10 || p.y < -10 || p.y > H+10) return;
+        var pulse = 0.5+0.5*Math.sin(frame*0.06+d.ph);
+        var sz = 1.5 + 2*pulse;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, sz+4, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(237,27,54,'+(0.2*pulse)+')';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, sz, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(237,27,54,'+(0.7+0.3*pulse)+')';
+        ctx.fill();
       });
     }
-  </script>
+  }
+
+  function anim() {
+    frame++;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0,0,W,H);
+
+    if (phase === 'india') {
+      // Full India with pulsating dots
+      if (frame === 1) h1.classList.add('vis');
+      drawIndiaDots(1, 1, 0, 0, false);
+      if (frame >= 150) { phase = 'zoomPin'; frame = 0; }
+      requestAnimationFrame(anim);
+    }
+    else if (phase === 'zoomPin') {
+      // Zoom into Bangalore area
+      var pr = Math.min(frame/120, 1);
+      var e = 1 - Math.pow(1-pr, 3);
+      // Bangalore is at ~13N, 77.6E
+      // We want to zoom so that area fills the right side
+      var targetScale = 4;
+      var curScale = 1 + (targetScale-1)*e;
+      // Offset to center on Bangalore
+      var bangPt = toScreen(13, 77.6, 1, 0, 0);
+      var targetX = globeCx - bangPt.x;
+      var targetY = globeCy - bangPt.y;
+      var ox = targetX * e * curScale;
+      var oy = targetY * e * curScale;
+
+      drawIndiaDots(1, curScale, ox, oy, e > 0.5);
+
+      if (frame === 60) loc.classList.add('vis');
+      if (frame === 90) pin.classList.add('vis');
+      if (pr >= 1) { phase = 'hold'; frame = 0; }
+      requestAnimationFrame(anim);
+    }
+    else if (phase === 'hold') {
+      // Hold zoomed view with red dots pulsating
+      var bangPt = toScreen(13, 77.6, 1, 0, 0);
+      var targetX = globeCx - bangPt.x;
+      var targetY = globeCy - bangPt.y;
+      drawIndiaDots(1, 4, targetX*4, targetY*4, true);
+      requestAnimationFrame(anim);
+    }
+  }
+
+  requestAnimationFrame(anim);
+}
+
+// ═══ SHIP2 FLIP NUMBER ═══
+function initShip2Flip() {
+  var el = document.getElementById('ship2Num');
+  if (!el) return;
+  el.innerHTML = '';
+  var text = '27,659,377 Crore';
+  text.split('').forEach(function(ch, i) {
+    var span = document.createElement('span');
+    span.textContent = ch === ' ' ? '\u00A0' : ch;
+    el.appendChild(span);
+    setTimeout(function() {
+      span.style.opacity = '1';
+      span.style.transform = 'rotateX(0deg)';
+    }, 800 + i * 60);
+  });
+}
+
+// ═══ CONVEYOR ═══
+function initConveyor() {
+  const c=document.getElementById('conveyorCanvas');if(!c)return;
+  const W=window.innerWidth,H=Math.floor(window.innerHeight/2);
+  c.width=W*2;c.height=H*2;c.style.width=W+'px';c.style.height=H+'px';
+  const ctx=c.getContext('2d');ctx.setTransform(2,0,0,2,0,0);
+  const beltY=H*0.7,beltH=12,spd=1.8;
+  const sizes=[70,95,80,110,75,90];
+  const boxes=[];for(let i=0;i<6;i++)boxes.push({x:W+i*180,ph:Math.random()*6.28,sz:sizes[i%6]});
+  let ro=0;
+
+  // Load logo image
+  var logoImg = new Image();
+  logoImg.src = 'images/delhivery-d.svg';
+
+  function frame(){
+    ctx.fillStyle='#91abbb';ctx.fillRect(0,0,W,H);
+    ro+=spd;
+    // Belt
+    ctx.fillStyle='#4a5a64';ctx.fillRect(0,beltY,W,beltH);
+    ctx.setLineDash([18,12]);ctx.lineDashOffset=-ro;ctx.beginPath();ctx.moveTo(0,beltY+beltH/2);ctx.lineTo(W,beltY+beltH/2);ctx.strokeStyle='#3a4a54';ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#3a4a54';ctx.fillRect(0,beltY-2,W,2);ctx.fillRect(0,beltY+beltH,W,2);
+    // Legs
+    for(let x=100;x<W;x+=220){ctx.fillStyle='#5a6a74';ctx.fillRect(x,beltY+beltH+2,5,H-beltY-beltH-2);}
+    // Boxes
+    boxes.forEach(b=>{
+      b.x-=spd;if(b.x<-140){b.x=W+100+Math.random()*60;}
+      const s=b.sz, h=s;
+      const bx=b.x, by=beltY-h+Math.sin(Date.now()*0.003+b.ph)*1;
+      // Shadow
+      ctx.fillStyle='rgba(0,0,0,0.1)';ctx.fillRect(bx+5,by+5,s,h);
+      // Front face
+      ctx.fillStyle='#d4a574';ctx.fillRect(bx,by,s,h);
+      ctx.strokeStyle='#a07850';ctx.lineWidth=1.5;ctx.strokeRect(bx,by,s,h);
+      // Top face (3D)
+      ctx.fillStyle='#e8c49a';
+      ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+12,by-h*0.15);ctx.lineTo(bx+s+12,by-h*0.15);ctx.lineTo(bx+s,by);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='#a07850';ctx.lineWidth=1;ctx.stroke();
+      // Tape on top fold (darker stripe)
+      ctx.fillStyle='#8b6840';
+      ctx.beginPath();ctx.moveTo(bx+s*0.3,by);ctx.lineTo(bx+s*0.3+6,by-h*0.15);ctx.lineTo(bx+s*0.7+6,by-h*0.15);ctx.lineTo(bx+s*0.7,by);ctx.closePath();ctx.fill();
+      // Right face
+      ctx.fillStyle='#b8895c';
+      ctx.beginPath();ctx.moveTo(bx+s,by);ctx.lineTo(bx+s+12,by-h*0.15);ctx.lineTo(bx+s+12,by+h-h*0.15);ctx.lineTo(bx+s,by+h);ctx.closePath();ctx.fill();ctx.stroke();
+      // Logo overlay - centered, no background
+      if (logoImg.complete && logoImg.naturalWidth > 0) {
+        var logoSize = s * 0.27;
+        var logoH = logoSize * 1.4;
+        var lx = bx + (s - logoSize)/2;
+        var ly = by + (h - logoH)/2;
+        ctx.drawImage(logoImg, lx, ly, logoSize, logoH);
+      }
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+</script>
 </body>
 </html>
